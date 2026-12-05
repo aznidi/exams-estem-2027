@@ -1,71 +1,73 @@
-# JEE avancé · Jakarta Enterprise Beans (EJB)
+# JEE avancé – Jakarta Enterprise Beans
 
-Support de préparation à l’examen · Java 17 et Jakarta EE 10
+## Comprendre les EJB
 
-À la fin du cours, vous devez pouvoir choisir le type d’EJB adapté à un besoin, expliquer son cycle de vie et écrire une servlet qui appelle un service métier injecté. Les exemples reprennent les projets IntelliJ `ejb-demo` et `gestion-ecole`.
+**EJB** signifie **Enterprise JavaBeans**. Jakarta Enterprise Beans est la spécification qui définit ces composants côté serveur. Dans une application web, une servlet traite les requêtes HTTP et peut déléguer la logique métier à un EJB.
 
-## 1. Qu’est-ce qu’un EJB ?
+Le conteneur EJB crée les instances, gère leur cycle de vie et fournit des services comme l’injection, les transactions déclaratives et les contrôles d’accès. Selon le type de bean, il prend aussi en charge la concurrence et les tâches planifiées.
 
-**EJB** signifie **Enterprise JavaBeans**. Dans Jakarta EE, la spécification s’appelle **Jakarta Enterprise Beans** et les annotations utilisées dans ce cours appartiennent au paquet `jakarta.ejb`.
-
-Un EJB est un composant qui s’exécute côté serveur sous le contrôle du **conteneur EJB**. Dans une application web, une servlet reçoit la requête HTTP et prépare la réponse. Un EJB de session peut prendre en charge le traitement métier que la servlet lui délègue.
-
-Le conteneur crée les instances, en gère le cycle de vie et fournit des services comme l’injection, les transactions déclaratives, les contrôles d’accès et, selon le type de bean et le serveur, la gestion de la concurrence et des tâches planifiées. Une référence injectée représente un accès au composant géré. Lors d’un appel à travers cette référence, le conteneur peut appliquer les services associés au bean.
-
-| Type de bean de session | État entre les appels | Cas d’usage |
+| Type de bean | État entre les appels | Exemple |
 | --- | --- | --- |
-| `@Stateless` | Aucun état conversationnel lié à un client | Calcul, validation, génération d’un message |
-| `@Stateful` | État propre à une conversation, associé à une référence de bean | Panier temporaire, saisie en plusieurs étapes |
-| `@Singleton` | État partagé par les clients de l’application dans une JVM | Compteur global en mémoire, cache partagé |
+| `@Stateless` | Aucun état conversationnel conservé pour un client | Calcul à partir de paramètres |
+| `@Stateful` | État propre à la conversation du client | Panier ou inscription en plusieurs étapes |
+| `@Singleton` | État partagé dans une application, au sein d’une JVM | Compteur de visites ou réglage commun |
 
-Les trois types ci-dessus sont des **beans de session**. Jakarta Enterprise Beans définit aussi les *Message-Driven Beans*, destinés au traitement asynchrone de messages.
+### Choisir selon la durée de vie des données
 
-### Contexte d’exécution des exemples
+Si le résultat se calcule à partir des paramètres de l’appel, un bean `@Stateless` convient. Si le traitement reprend là où le client s’était arrêté, utilisez un bean `@Stateful` et réutilisez sa référence. Si tous les clients doivent accéder à une information commune, un bean `@Singleton` peut la conserver en mémoire.
 
-Les deux projets IntelliJ sont des projets Maven au format WAR. Ils déclarent l’API Jakarta EE 10 avec la portée `provided`, car le serveur fournit l’implémentation à l’exécution. Pour faire fonctionner tous les exemples, déployez le WAR sur un serveur Jakarta EE 10 qui fournit le conteneur EJB et son service de temporisation.
+### Exécuter les exemples
 
-Dans `ejb-demo`, les classes `Exo1_Stateless`, `Exo2_Stateful` et `Exo3_Singleton` utilisent `new` dans leur méthode `main`. Ces démos exécutent la logique des classes comme du Java ordinaire. Pour observer les effets de `@EJB`, `@Startup` et `@Schedule`, il faut exécuter les exemples dans le conteneur. Une installation standard de Tomcat fournit le conteneur de servlets. Le conteneur EJB doit être fourni par un environnement qui prend en charge cette technologie.
+Les annotations `jakarta.ejb` prennent effet lorsque le code est déployé dans un environnement Jakarta EE compatible. Pour exécuter les tâches planifiées, le serveur doit aussi fournir le service de temporisation EJB.
 
-## 2. `@Stateless` · Un service sans état conversationnel
+Créer une instance avec `new` permet d’essayer la logique Java de la classe. Pour observer l’injection ou les autres services du conteneur, il faut obtenir une référence à l’EJB géré et appeler le bean à travers cette référence.
 
-Un bean **stateless** traite chaque appel à partir de ses paramètres et des ressources nécessaires. Le conteneur peut réutiliser ses instances pour plusieurs clients. Deux appels successifs d’un même client peuvent donc être servis par des instances différentes.
+## @Stateless · Un service sans état conversationnel
 
-L’expression **sans état** vise les informations à conserver pour un client d’un appel au suivant. Le bean peut avoir des champs techniques, comme une dépendance injectée, ou interagir avec une base de données. Les données propres à un appel restent dans les paramètres et les variables locales.
+Un bean **stateless** traite chaque appel sans conserver la conversation d’un client entre deux invocations. Le conteneur peut utiliser des instances différentes pour deux appels successifs. Le bean peut utiliser des dépendances ou une base de données. Les données propres à chaque appel restent dans ses paramètres et ses variables locales.
 
-### Exemple du projet `ejb-demo`
-
-**`CalculService.java`**
+### Exemple 1 · Addition de deux nombres
 
 ```java
-package estem;
+package cours.ejb;
 
 import jakarta.ejb.Stateless;
 
 @Stateless
 public class CalculService {
-
     public int add(int a, int b) {
         return a + b;
     }
 }
 ```
 
-`add(2, 3)` renvoie `5`, puis `add(10, 7)` renvoie `17`. Le deuxième appel utilise ses propres paramètres. Dans une servlet gérée et déployée dans le même WAR, une déclaration `@EJB private CalculService calculService;` donne accès au bean.
+`add(2, 3)` renvoie `5`. L’appel suivant, `add(10, 7)`, utilise ses propres paramètres et renvoie `17`.
 
-## 3. `@Stateful` · Un état propre à une conversation
-
-Un bean **stateful** conserve des informations entre plusieurs appels effectués à travers la même référence EJB. Un client peut ainsi ajouter des produits, puis retrouver son panier au moment de le consulter. Deux références obtenues par deux créations indépendantes représentent deux conversations distinctes.
-
-Le conteneur peut **passiver** un bean éligible, c’est-à-dire suspendre temporairement son instance en conservant son état, puis l’**activer** lors d’un appel ultérieur. Une méthode annotée `@Remove` permet de terminer explicitement la conversation. L’état du bean correspond à la durée de vie de cette conversation. Pour conserver un panier à long terme, on peut enregistrer ses données en base.
-
-### Exemple du panier de `ejb-demo`
-
-Le fichier d’origine contient la liste `products` et les méthodes `add` et `list`. La version de cours ajoute `@Stateful`, renvoie une copie de la liste et prévoit une méthode de fin de conversation.
-
-**`PanierService.java`**
+### Exemple 2 · Conversion d’une température
 
 ```java
-package estem;
+package cours.ejb;
+
+import jakarta.ejb.Stateless;
+
+@Stateless
+public class TemperatureService {
+    public double versFahrenheit(double celsius) {
+        return celsius * 9.0 / 5.0 + 32.0;
+    }
+}
+```
+
+`versFahrenheit(0)` renvoie `32.0`. La valeur précédente n’intervient dans aucun calcul ultérieur.
+
+## @Stateful · Un état propre à une conversation
+
+Un bean **stateful** conserve des données entre les appels effectués sur une même référence EJB. Deux références obtenues par deux créations indépendantes représentent deux conversations. Dans une application web, il faut associer une référence distincte à chaque session HTTP qui doit avoir son propre état.
+
+### Exemple 1 · Panier d’achats
+
+```java
+package cours.ejb;
 
 import jakarta.ejb.Remove;
 import jakarta.ejb.Stateful;
@@ -74,41 +76,61 @@ import java.util.List;
 
 @Stateful
 public class PanierService {
+    private final List<String> produits = new ArrayList<>();
 
-    private final List<String> products = new ArrayList<>();
-
-    public void add(String product) {
-        products.add(product);
+    public void ajouter(String produit) {
+        produits.add(produit);
     }
 
-    public List<String> list() {
-        return List.copyOf(products);
+    public List<String> lister() {
+        return List.copyOf(produits);
     }
 
     @Remove
     public void fermer() {
-        products.clear();
+        produits.clear();
     }
 }
 ```
 
-| Conversation | Appels sur sa référence EJB | Résultat de `list()` |
-| --- | --- | --- |
-| Client 1 | `add("Clavier")`, puis `add("Souris")` | `[Clavier, Souris]` |
-| Client 2 | `add("Casque")` | `[Casque]` |
+Après `ajouter("Clavier")`, `lister()` renvoie `[Clavier]` sur la même référence. Un autre panier commence vide. `fermer()` termine la conversation.
 
-Dans une application web, une conversation EJB et une session HTTP sont deux notions distinctes. Pour associer un panier à chaque session HTTP, l’application doit obtenir une référence EJB distincte pour chaque session et réutiliser cette référence au fil des requêtes. Un seul champ `@EJB` dans une servlet partagée donne accès à la même référence à toutes les requêtes traitées par cette instance de servlet.
-
-## 4. `@Singleton` · Un état partagé dans l’application
-
-Un bean **singleton** possède une instance par application et par JVM. Les clients qui appellent le bean dans la même application et la même JVM accèdent à l’état de cette instance. L’annotation `@Startup` demande son initialisation au démarrage de l’application.
-
-### Exemple du compteur de visites de `ejb-demo`
-
-**`VisitCounter.java`**
+### Exemple 2 · Inscription en deux étapes
 
 ```java
-package estem;
+package cours.ejb;
+
+import jakarta.ejb.Stateful;
+
+@Stateful
+public class InscriptionService {
+    private String nom;
+    private String email;
+
+    public void renseignerNom(String nom) {
+        this.nom = nom;
+    }
+
+    public void renseignerEmail(String email) {
+        this.email = email;
+    }
+
+    public String recapitulatif() {
+        return nom + " (" + email + ")";
+    }
+}
+```
+
+Sur la même référence, le client renseigne le nom à la première étape, puis l’adresse à la deuxième. `recapitulatif()` lit les deux valeurs conservées.
+
+## @Singleton · Un état partagé dans l’application
+
+Un bean **singleton** possède une instance par application et par JVM. Ses clients y partagent les mêmes données. `@Startup` déclenche son initialisation au démarrage. Avec la gestion de concurrence par défaut, le conteneur applique un verrou d’écriture aux méthodes de ces beans. Un verrou de lecture explicite permet des lectures simultanées.
+
+### Exemple 1 · Compteur de visites
+
+```java
+package cours.ejb;
 
 import jakarta.ejb.Singleton;
 import jakarta.ejb.Startup;
@@ -116,8 +138,7 @@ import jakarta.ejb.Startup;
 @Singleton
 @Startup
 public class VisitCounter {
-
-    private int count = 0;
+    private int count;
 
     public int visit() {
         return ++count;
@@ -129,156 +150,146 @@ public class VisitCounter {
 }
 ```
 
-Si quatre clients appellent `visit()` successivement sur le singleton, le compteur vaut `4`. Une servlet du même WAR peut recevoir la référence avec `@EJB private VisitCounter counter;`.
+Deux appels successifs à `visit()` sur le bean géré renvoient `1`, puis `2`, même si les appels proviennent de clients différents. Le compteur est stocké en mémoire.
 
-Par défaut, la concurrence est gérée par le conteneur avec un verrou d’écriture, `@Lock(LockType.WRITE)`, pour ces méthodes. Les appels à `visit()` sont sérialisés. On peut déclarer `@Lock(LockType.READ)` sur `getTotalVisits()` pour autoriser plusieurs lectures simultanées. Dans cet exemple, la valeur reste en mémoire et repart de zéro après un redémarrage.
-
-## 5. `@Schedule` · Une exécution planifiée par le serveur
-
-L’annotation `@Schedule` demande au conteneur de créer automatiquement un timer au déploiement. À chaque échéance, il appelle la méthode annotée. Parmi les beans de session, ce mécanisme s’applique aux beans **stateless** et **singleton**. Une méthode de rappel peut retourner `void` sans paramètre, comme ci-dessous, ou recevoir un paramètre `jakarta.ejb.Timer`.
-
-### Exemple de planification à ajouter à `ejb-demo`
-
-**`TachePlanifiee.java`**
+### Exemple 2 · Réglage commun
 
 ```java
-package estem;
+package cours.ejb;
+
+import jakarta.ejb.Lock;
+import jakarta.ejb.LockType;
+import jakarta.ejb.Singleton;
+
+@Singleton
+public class ConfigurationService {
+    private int limite = 20;
+
+    @Lock(LockType.READ)
+    public int lireLimite() {
+        return limite;
+    }
+
+    @Lock(LockType.WRITE)
+    public void modifierLimite(int limite) {
+        this.limite = limite;
+    }
+}
+```
+
+Après `modifierLimite(30)`, les clients de la même instance lisent `30`. Le conteneur permet plusieurs lectures simultanées et protège les écritures par un accès exclusif.
+
+## @Schedule · Une tâche exécutée automatiquement
+
+Au déploiement, le conteneur crée un timer pour la méthode annotée. À chaque échéance, il appelle cette méthode sans requête HTTP. Parmi les beans de session, `@Schedule` s’utilise sur un bean stateless ou singleton. Dans ces exemples, la méthode retourne `void` et ne reçoit aucun paramètre.
+
+### Exemple 1 · Écrire un message chaque minute
+
+```java
+package cours.ejb;
 
 import jakarta.ejb.Schedule;
 import jakarta.ejb.Stateless;
 
 @Stateless
 public class TachePlanifiee {
-
-    @Schedule(
-        hour = "*",
-        minute = "*",
-        second = "0",
-        persistent = false
-    )
+    @Schedule(hour = "*", minute = "*", second = "0",
+              persistent = false)
     public void ecrireDansLeJournal() {
-        System.out.println("Exécution de la tâche planifiée.");
+        System.out.println("Tâche exécutée.");
     }
 }
 ```
 
-`hour = "*"` et `minute = "*"` couvrent toutes les heures et toutes les minutes. `second = "0"` fixe l’échéance au début de chaque minute. Le message est visible dans les journaux du serveur, sans appeler une servlet.
+Les astérisques couvrent toutes les heures et toutes les minutes. `second = "0"` place l’échéance au début de chaque minute.
 
-| Expression | Fréquence |
-| --- | --- |
-| `hour = "*", minute = "*", second = "0"` | Début de chaque minute |
-| `hour = "8", minute = "30", second = "0"` | Tous les jours à 8 h 30 |
-| `dayOfWeek = "Mon-Fri", hour = "9"` | Du lundi au vendredi à 9 h 00 |
-
-Si `hour`, `minute` et `second` sont omis, ils valent `"0"` par défaut. `timezone = "Africa/Casablanca"` fixe le fuseau des horaires. Par défaut, un timer est persistant. Avec `persistent = false`, le timer de l’exemple est recréé par le conteneur au redémarrage de l’application, et les échéances manquées pendant l’arrêt ne sont pas rejouées pour ce timer.
-
-## 6. `@EJB` · Injecter un bean dans une servlet
-
-L’annotation `@EJB` déclare une référence vers un EJB. Dans l’exemple, le conteneur injecte cette référence dans le champ `service` avant le traitement des requêtes. `BonjourService` expose une vue locale directement à partir de sa classe, ce qui permet à la servlet du même WAR d’utiliser le type `BonjourService` dans son champ.
-
-Dans le flux étudié, la servlet lit `nom` et `prenom` dans la requête `GET`. Le service construit le message, puis la servlet l’affiche en HTML. Le code reprend le chemin `/Bonjour` et l’injection du projet `gestion-ecole`, avec une signature de service adaptée à deux paramètres. Dans la version de cours, une valeur manquante déclenche un message qui demande les deux paramètres.
-
-### Le service stateless
-
-**`BonjourService.java`**
+### Exemple 2 · Déclencher un rappel en semaine
 
 ```java
-package ma.ecole.web.services;
+package cours.ejb;
+
+import jakarta.ejb.Schedule;
+import jakarta.ejb.Singleton;
+
+@Singleton
+public class RappelService {
+    @Schedule(dayOfWeek = "Mon-Fri", hour = "18",
+              minute = "0", second = "0",
+              timezone = "Africa/Casablanca", persistent = false)
+    public void journaliserRappel() {
+        System.out.println("Rappel de fin de journée.");
+    }
+}
+```
+
+Le rappel est journalisé à 18 h du lundi au vendredi, dans le fuseau indiqué. Par défaut, un timer est persistant. Avec `persistent = false`, le timer est recréé au démarrage et les échéances manquées pendant l’arrêt ne sont pas rejouées.
+
+## @EJB · Injecter un service géré
+
+`@EJB` demande au conteneur de fournir une référence au bean. La servlet peut alors appeler le service métier à travers cette référence. Les exemples utilisent une vue locale du bean, accessible via sa classe.
+
+### Exemple 1 · Afficher un message avec nom et prénom
+
+```java
+package cours.ejb;
 
 import jakarta.ejb.Stateless;
 
 @Stateless
 public class BonjourService {
-
     public String direBonjour(String nom, String prenom) {
-        if (nom == null || nom.isBlank()
-                || prenom == null || prenom.isBlank()) {
+        if (nom == null || nom.isBlank() || prenom == null
+                || prenom.isBlank()) {
             return "Veuillez renseigner le nom et le prénom.";
         }
-
         return "Bonjour, " + prenom.strip() + " " + nom.strip();
     }
 }
 ```
 
-Le service est `@Stateless` car les deux paramètres suffisent pour produire la réponse. À chaque appel, il construit le message à partir du nom et du prénom reçus.
-
-### La servlet et l’injection
-
-**`BonjourServlet.java`**
-
 ```java
-package ma.ecole.web;
+package cours.ejb;
 
 import jakarta.ejb.EJB;
 import jakarta.servlet.annotation.WebServlet;
-import jakarta.servlet.http.HttpServlet;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletResponse;
+import jakarta.servlet.http.*;
 import java.io.IOException;
-import java.io.PrintWriter;
-import ma.ecole.web.services.BonjourService;
 
 @WebServlet("/Bonjour")
 public class BonjourServlet extends HttpServlet {
-
     @EJB
     private BonjourService service;
 
     @Override
     protected void doGet(HttpServletRequest req,
-                         HttpServletResponse resp)
-            throws IOException {
-        String nom = req.getParameter("nom");
-        String prenom = req.getParameter("prenom");
-        String message = service.direBonjour(nom, prenom);
-
-        resp.setContentType("text/html;charset=UTF-8");
-        try (PrintWriter out = resp.getWriter()) {
-            out.println("<!doctype html>");
-            out.println("<html lang=\"fr\">");
-            out.println("<head><title>Bonjour</title></head>");
-            out.println("<body>");
-            out.println("<h1>" + echapperHtml(message) + "</h1>");
-            out.println("</body></html>");
-        }
-    }
-
-    private static String echapperHtml(String texte) {
-        return texte.replace("&", "&amp;")
-                    .replace("<", "&lt;")
-                    .replace(">", "&gt;");
+                         HttpServletResponse resp) throws IOException {
+        String message = service.direBonjour(
+            req.getParameter("nom"), req.getParameter("prenom"));
+        resp.setContentType("text/plain;charset=UTF-8");
+        resp.getWriter().println(message);
     }
 }
 ```
 
-`@WebServlet("/Bonjour")` associe le chemin à la servlet. `@EJB` relie la servlet au composant métier. L’échappement HTML conserve les caractères saisis comme du texte à l’intérieur de `<h1>`.
+Dans l’application déployée, `GET /Bonjour?nom=Martin&prenom=Yasmine` affiche **Bonjour, Yasmine Martin**.
 
-### Requête et résultat attendus
+### Exemple 2 · Un EJB de devis réutilise le service de calcul
 
-Avec un contexte de déploiement `/gestion-ecole`, ouvrez l’adresse suivante. Si le serveur attribue un autre contexte au WAR, reprenez le contexte affiché au déploiement.
+```java
+package cours.ejb;
 
-```text
-http://localhost:8080/gestion-ecole/Bonjour?nom=Aznidi&prenom=Salah
+import jakarta.ejb.EJB;
+import jakarta.ejb.Stateless;
+
+@Stateless
+public class DevisService {
+    @EJB
+    private CalculService calcul;
+
+    public int calculerTotal(int montant, int frais) {
+        return calcul.add(montant, frais);
+    }
+}
 ```
 
-| Paramètres de la requête | Texte affiché |
-| --- | --- |
-| `nom=Aznidi&prenom=Salah` | Bonjour, Salah Aznidi |
-| `nom=Aznidi` | Veuillez renseigner le nom et le prénom. |
-
-## 7. Questions probables à l’examen
-
-1. **Qu’est-ce qu’un EJB ?** Un composant côté serveur géré par le conteneur EJB. Le conteneur assure son cycle de vie et fournit des services comme l’injection et les transactions déclaratives.
-2. **Pourquoi annoter un calculateur avec `@Stateless` ?** Chaque appel se suffit à lui-même. Le résultat dépend des paramètres et le service ne conserve aucune conversation par client.
-3. **Pourquoi choisir `@Stateful` pour un panier temporaire ?** Le même client retrouve ses articles au fil des appels tant qu’il utilise sa référence de conversation.
-4. **Quelle différence entre `@Stateful` et `@Singleton` ?** Un bean stateful conserve un état par conversation. Un singleton partage son état dans l’application au sein d’une JVM.
-5. **Comment déclencher une tâche tous les jours à 8 h 30 ?** Déclarer `@Schedule(hour = "8", minute = "30", second = "0")` sur une méthode d’un bean stateless ou singleton. Le conteneur déclenche l’appel.
-6. **Pourquoi injecter le service d’une servlet avec `@EJB` ?** La servlet reçoit une référence contrôlée par le conteneur. Un objet construit avec `new` dans une méthode `main` suit les règles ordinaires d’instanciation Java.
-7. **Que faut-il écrire pour afficher « Bonjour, Salah Aznidi » ?** Définir un service `@Stateless`, l’injecter dans une servlet avec `@EJB`, lire `nom` et `prenom` avec `getParameter`, puis transmettre ces valeurs au service et afficher le résultat.
-
-## Références
-
-- Projets IntelliJ `ejb-demo` et `gestion-ecole`. Classes de référence `CalculService`, `PanierService`, `VisitCounter`, `BonjourService` et `BonjourServlet`.
-- [Jakarta Enterprise Beans 4.0 · spécification et API](https://jakarta.ee/specifications/enterprise-beans/4.0/)
-- [API Jakarta Enterprise Beans · annotations du paquet jakarta.ejb](https://jakarta.ee/specifications/enterprise-beans/4.0/apidocs/jakarta/ejb/package-summary.html)
+`calculerTotal(100, 20)` renvoie `120` en déléguant l’addition au bean `CalculService`.
