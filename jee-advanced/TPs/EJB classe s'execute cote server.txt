@@ -1,0 +1,11 @@
+EJB classe s'execute cote server
+POJO?
+pojo + annotation
+
+---types EJB----
+beans session : implementer la logique metier et il y a trois variantes sans etat, singleton, avec etat
+les trois beans de session
+@stateless
+@stateful
+@singleton  @schedule (taches planifiee) ?
+service timer : qui faire la planif des taches (comme cron) 

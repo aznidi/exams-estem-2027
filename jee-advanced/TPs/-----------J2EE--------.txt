@@ -1,0 +1,25 @@
+-----------J2EE--------
+revision : Architecture java et servlet et JSP et JPA et javaBeans et JWT et EJB et jar et war et jndi et jdbc et maven
+
+JSF Hibernate
+
+j2ee base sur architecture 3 tiers 
+couche application : jsp et servlet qui communique avec metier via requete HTTP
+couche metier : traitement
+couche donnees : permet de se connecter avec db
+
+n tiers mean that couche metier divise sur many couches et tjrs on utilise les API
+
+
+sessions se stocke au niveau de serveur et 
+descripteurs fichier xml ou on saisie tous les etpes pour deployer app
+cycle de vie de maven:
+	validate
+	compile
+	test
+	package
+	verify
+	install
+	deploy
+
+
