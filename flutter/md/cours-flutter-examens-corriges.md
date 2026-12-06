@@ -1,161 +1,18 @@
-# Flutter · Cours et examens corrigés
+# Flutter · Examens corrigés et questions de cours
 
-## Partie I · Flutter et environnement de travail
+## Examen 2023–2024 · HotelMang
 
-Ce support s’appuie sur le cours Flutter de M. Chougdali, les deux fiches de notes et les exercices du module. La deuxième partie corrige les quatre sujets fournis. Chaque exemple d’application peut être placé dans un projet Flutter séparé.
+### Questions de cours
 
-### Qu’est-ce que Flutter ?
+**QS4 : Donner et expliquer deux exemples de gestion des événements en Flutter.**
 
-Flutter est un framework et un SDK open source porté par Google. Il utilise Dart et permet de développer pour plusieurs plateformes à partir d’une base de code commune. L’interface est un arbre de **widgets**. Flutter gère le rendu de ses widgets et s’appuie sur la plateforme pour accéder à des services comme le GPS ou la caméra.
+**Réponse :** `onPressed` exécute la fonction associée à un bouton quand l’utilisateur appuie dessus. `onTap` exécute une fonction lorsqu’un toucher est détecté par un `GestureDetector`.
 
-L’architecture du cours part des composants Material ou Cupertino, puis descend vers les widgets, la couche de rendu et l’intégration à la plateforme. Le **hot reload** applique rapidement des changements de code pendant le développement et conserve généralement l’état courant.
+### Exercice · HotelMang
 
-### Types d’applications mobiles
+**Q1 : Donner le code du fichier pubspec.yaml qui montre la dépendance http.**
 
-| Approche | Principe | Exemple |
-| --- | --- | --- |
-| Native par OS | Code et outils propres à une plateforme | Android avec Kotlin ou iOS avec Swift |
-| Web mobile / PWA | Application web exécutée dans un navigateur, parfois installable | PWA |
-| Hybride | Interface web embarquée dans une application et accès natif via des plugins | Ionic avec Capacitor |
-| Multiplateforme avec rendu Flutter | Code Dart partagé et interface rendue par Flutter | Flutter |
-
-Flutter et Ionic partagent l’objectif multiplateforme. **Flutter** utilise Dart et ses widgets. **Ionic** utilise des technologies web (HTML, CSS, JavaScript ou TypeScript) et affiche l’interface dans une WebView lorsqu’il est empaqueté avec Capacitor. Capacitor donne accès aux fonctions natives via ses plugins.
-
-## Outils et structure d’un projet Flutter
-
-| Élément | Rôle |
-| --- | --- |
-| Flutter SDK avec Dart | Créer, analyser, lancer et compiler le projet |
-| Android Studio et plugins Flutter/Dart | Écrire et déboguer le code |
-| Android SDK et émulateur Android | Compiler pour Android et tester. Un téléphone en mode débogage peut servir de cible |
-| `lib/main.dart` et `lib/` | Point d’entrée puis code et écrans Dart |
-| `android/`, `ios/`, `web/` | Hôtes et configurations propres aux cibles générées |
-| `pubspec.yaml` | Dépendances, ressources et métadonnées du projet |
-| `test/` | Tests Dart et Flutter |
-
-`flutter doctor` vérifie l’environnement. Ouvrez un émulateur ou branchez un téléphone, puis utilisez `flutter devices` et `flutter run`. DartPad suffit pour les petits exercices Dart. Android Studio reste le chemin retenu pour tester l’application Android.
-
-### Démarrer et contrôler un projet
-
-1. Dans Android Studio, créez un projet Flutter ou ouvrez le dossier d’un projet existant.
-2. Lancez un émulateur dans le gestionnaire d’appareils ou connectez un téléphone en mode débogage.
-3. Après une modification de `pubspec.yaml`, lancez `flutter pub get`. Utilisez ensuite `flutter run` depuis la racine du projet.
-
-### Questions de révision
-
-- **Pourquoi utiliser `flutter doctor` ?** Pour repérer les composants manquants ou mal configurés dans l’environnement Flutter et Android.
-- **Où déclarer une dépendance et une image locale ?** Dans `pubspec.yaml`, sous `dependencies` pour une bibliothèque et sous `flutter: assets:` pour une ressource.
-- **Que lancer quand un nouveau package est déclaré ?** `flutter pub get`, puis relancer l’application si le changement le nécessite.
-
-### Repères pour les corrections
-
-| Sujet | Début de la correction |
-| --- | --- |
-| Examen 2023–2024 · HotelMang | Page 6 |
-| DS 2024–2025 · Dart et widgets | Page 10 |
-| DS 2025–2026 · Dart et widgets | Page 12 |
-| Examen 2025–2026 · PointInteret | Page 14 |
-
-## Dart · Types, listes, fonctions et POO
-
-Dart est un langage open source, structuré et orienté objet, avec une syntaxe de style C. Il est typé et peut inférer le type d’une variable avec `var`. Les fonctions peuvent être définies sans classe et passées en paramètre. `main()` est le point d’entrée. Dans Flutter sur mobile, Dart utilise la compilation JIT en mode développement et AOT pour la version de production.
-
-| Notion | Syntaxe / rôle |
-| --- | --- |
-| Types courants | `int`, `double`, `String`, `bool` |
-| Liste | `List<int>` stocke des entiers dans l’ordre, avec des indices à partir de 0 |
-| Taille fixe | `List<int>.filled(20, 0)` crée 20 cases modifiables. Sa longueur est fixe |
-| Map | `Map<String, dynamic>` donne accès à une valeur par une clé. Utile pour un objet JSON |
-| Condition et boucle | `if / else`, `for`, `for (final element in liste)` |
-| Parité | `n % 2 == 0` teste si un entier est pair |
-| Valeur nullable | `String?` peut contenir `null`. `int.tryParse` retourne `null` si le texte est invalide |
-
-Les notes parlent d’absence de tableau classique. En Dart, utilisez `List<T>`, y compris pour une liste de taille fixe.
-
-### POO · Réponses utilisables à l’examen
-
-- **Héritage multiple de classes.** Une classe Dart ne peut avoir qu’une seule superclasse avec `extends`. Elle peut implémenter plusieurs interfaces avec `implements` et réutiliser du comportement avec des mixins.
-- **Surcharge par signature.** Deux méthodes de même nom et de paramètres différents ne peuvent pas coexister dans une même classe. Les paramètres optionnels couvrent certains besoins. Pour les constructeurs, Dart propose des noms distincts, comme `Personne.invitee()`.
-- **Redéfinition.** Une sous-classe peut redéfinir une méthode héritée avec `@override`. Dart permet aussi de définir le comportement de certains opérateurs sur une classe, ce que le cours distingue de la surcharge de méthodes par signature.
-
-```dart
-class Personne {
-  final String nom;
-
-  Personne(this.nom);
-  Personne.invitee() : nom = 'Invite';
-}
-```
-
-## Widgets, état et événements
-
-| Widget / notion | Rôle |
-| --- | --- |
-| `MaterialApp` | Racine de l’application Material et déclaration des routes |
-| `Scaffold` | Structure d’une page, avec `appBar`, `body` et `floatingActionButton` |
-| `Center`, `Row`, `Column` | Centre un enfant, aligne des enfants horizontalement ou les empile verticalement |
-| `Text`, `Icon` | Affichent une chaîne et une icône |
-| `TextField`, `IconButton`, `ElevatedButton` | Saisie, bouton avec icône et bouton Material en relief |
-| `ListView`, `ListTile` | Liste défilante et ligne d’une liste avec titre, sous-titre et action |
-| `Expanded` | Occupe l’espace restant dans un `Row` ou une `Column` |
-| `Slider` | Sélection d’une valeur entre `min` et `max`. `divisions` fixe le nombre d’intervalles discrets |
-
-### StatelessWidget et StatefulWidget
-
-Un `StatelessWidget` ne possède pas d’objet `State` mutable propre. Il peut être reconstruit lorsque sa configuration ou des dépendances changent. Un `StatefulWidget` est associé à un objet `State` qui conserve les valeurs modifiables, comme un compteur, un formulaire ou une liste. `setState` signale que l’interface doit être reconstruite après un changement local.
-
-### Deux exemples d’événements
-
-1. **Appui sur un bouton.** `ElevatedButton(onPressed: ajouter, ...)` reçoit une fonction. Elle est appelée au clic.
-2. **Geste sur une zone.** `GestureDetector(onTap: ouvrir, child: ...)` détecte un toucher sur son enfant. Pour une ligne, `ListTile.onTap` donne directement le même point d’entrée.
-
-Autres exemples dans le projet étudié. `TextField.onChanged` réagit à la saisie et `Slider.onChanged` reçoit la nouvelle valeur. Pour afficher un compteur mis à jour, placez `compteur++` dans `setState(() { ... });`.
-
-## Navigation, images et appels HTTP
-
-### Les deux modes de navigation du cours
-
-| Mode | Déclaration et appel |
-| --- | --- |
-| Route construite au moment de l’appel | `Navigator.push` reçoit une `MaterialPageRoute`. Le constructeur de destination peut recevoir une valeur |
-| Route nommée | `MaterialApp.routes` associe un nom à un écran. `Navigator.pushNamed` ouvre la route, avec `arguments` si nécessaire |
-
-`Navigator.pop(context)` retire l’écran courant de la pile. Une route nommée lit ses arguments avec `ModalRoute.of(context)!.settings.arguments` quand le trajet garantit leur présence.
-
-### Intégrer une image
-
-| Source | Widget | Préparation |
-| --- | --- | --- |
-| Fichier inclus dans le projet | `Image.asset(...)` | Ajouter le chemin sous `flutter: assets:` dans `pubspec.yaml` |
-| Adresse HTTP(S) | `Image.network(...)` | Passer l’URL |
-| Fichier choisi sur l’appareil | `Image.file(...)` | Fournir un `File` sur mobile, avec `dart:io` |
-| Octets déjà chargés | `Image.memory(...)` | Fournir un `Uint8List` |
-| Fournisseur d’image | `Image(image: ...)` | Passer un `ImageProvider`, par exemple `AssetImage` |
-
-### Lire une collection JSON
-
-Dans HotelMang, le bouton lit la ville, construit une URI, attend `http.get` puis contrôle le code HTTP. `jsonDecode` transforme le corps en objets Dart. Le filtre conserve les entrées demandées, puis `setState` met à jour la liste. L’appel se fait dans une méthode déclenchée par le bouton. En cas d’échec, l’interface affiche un message. Ce parcours vient du sujet 2023–2024.
-
-Pour un formulaire et une liste locale, le même principe s’applique sans réseau. Lire les champs, vérifier les valeurs, créer un objet, l’ajouter puis transmettre la liste à l’écran de détail.
-
-## Partie II · Examen 2023–2024 · HotelMang
-
-### Questions de cours corrigées
-
-| Question | Réponse |
-| --- | --- |
-| QS1 · Décrire Flutter | SDK open source qui utilise Dart. Il construit des interfaces à partir de widgets et permet de partager du code entre plusieurs plateformes. |
-| QS2 · Comparer Flutter et Ionic | Flutter rend ses widgets avec son moteur. Ionic s’appuie sur les technologies web et utilise une WebView en application mobile empaquetée. |
-| QS3 · Citer un concept POO absent en Dart | L’héritage multiple de classes. Une classe Dart ne peut étendre qu’une seule classe, même si elle peut implémenter plusieurs interfaces. |
-| QS4 · Expliquer deux événements | `onPressed` appelle la fonction associée à un bouton. `onTap` sur un `GestureDetector` ou un `ListTile` réagit au toucher. |
-
-### Exercice · Dépendance HTTP et routage (Q1 et Q2)
-
-Le sujet fournit une collection JSON d’hôtels. `main` contient `city` et `contry` (orthographe du schéma). `sys` contient notamment `name`, `categorie`, `note` et `description`. L’accueil affiche uniquement les hôtels 5 étoiles. Le détail présente l’hôtel sélectionné.
-
-Dans un projet Flutter, ajoutez `http` sous `dependencies` du `pubspec.yaml` existant, puis lancez `flutter pub get`. La version 1.6.0 est celle disponible dans l’environnement de vérification.
-
-**pubspec.yaml · extrait**
+**Réponse :** `pubspec.yaml`
 
 ```yaml
 dependencies:
@@ -164,7 +21,9 @@ dependencies:
   http: ^1.6.0
 ```
 
-**main.dart · HotelMang**
+**Q2 : Écrire le programme main et le widget racine MyApp (avec routage).**
+
+**Réponse :** `main.dart`
 
 ```dart
 import 'package:flutter/material.dart';
@@ -189,11 +48,11 @@ class MyApp extends StatelessWidget {
 }
 ```
 
-## HotelMang · Accueil, données et recherche (Q3)
+## HotelMang · Accueil et recherche
 
-Placez les deux parties du widget dans le même fichier `accueil.dart`, dans l’ordre. La première garde l’état et interroge l’API fournie dans l’énoncé. L’URL est celle du sujet.
+**Q3 : Écrire le code du widget Accueil qui affiche la liste des hôtels de la catégorie 5 étoiles d’une ville saisie.**
 
-**accueil.dart · partie 1 sur 2**
+**Réponse :** `accueil.dart`, partie 1 sur 2.
 
 ```dart
 import 'dart:convert';
@@ -255,11 +114,9 @@ class _AccueilState extends State<Accueil> {
   }
 ```
 
-Le filtre vérifie `sys.categorie`, car le sujet impose cinq étoiles. `Uri.https` encode la valeur de `ville` dans la requête.
+## HotelMang · Accueil et affichage de la liste
 
-## HotelMang · Accueil, liste et navigation (Q3)
-
-**accueil.dart · partie 2 sur 2, à coller après la méthode consulter**
+**Réponse Q3 (suite) :** `accueil.dart`, partie 2 sur 2.
 
 ```dart
   @override
@@ -318,11 +175,11 @@ Le filtre vérifie `sys.categorie`, car le sujet impose cinq étoiles. `Uri.http
 }
 ```
 
-`Expanded` fournit à la liste l’espace restant sous le formulaire. Chaque ligne ouvre le détail avec l’objet hôtel entier.
+## HotelMang · Détails
 
-## HotelMang · Écran Details (Q4)
+**Q4 : Écrire le code du widget Details.**
 
-**details.dart · HotelMang**
+**Réponse :** `details.dart`
 
 ```dart
 import 'package:flutter/material.dart';
@@ -358,29 +215,29 @@ class Details extends StatelessWidget {
 }
 ```
 
-### Vérifier la correction à partir du schéma
-
-| Contrôle | Résultat attendu |
-| --- | --- |
-| Ville vide | Message demandant de saisir une ville |
-| Hôtel FARAH à Rabat, catégorie 5 et note 85 | Une ligne affiche FARAH, 5 étoiles, 85 et Rabat, MA |
-| Hôtel avec une catégorie différente de 5 | L’hôtel est exclu de la liste |
-| Toucher la ligne FARAH | Le détail affiche le nom, la catégorie, la note et la description |
-
 ## DS 2024–2025 · Questions de cours et exercice Dart
 
-| Question | Réponse |
-| --- | --- |
-| QS1 · Décrire Flutter | SDK open source qui utilise Dart, compose l’interface en widgets et vise plusieurs plateformes. |
-| QS2 · Comparer Flutter et Ionic | Flutter rend ses widgets avec son moteur. Ionic utilise une interface web dans une WebView avec Capacitor pour le mobile. |
-| QS3 · Donner un concept POO absent en Dart | L’héritage multiple de classes. Une classe n’a qu’une seule superclasse directe. |
-| QS4 · Outils de développement et de test Android | Flutter SDK avec Dart, Android Studio et ses plugins Flutter/Dart, Android SDK et un émulateur ou téléphone Android en mode débogage. |
+**QS1 : Décrire le Framework Flutter.**
 
-### Exercice 1 · Somme des entiers pairs et impairs
+**Réponse :** Flutter est un SDK open source de Google pour développer des applications multiplateformes à partir d’une base de code Dart. Son interface est constituée d’un arbre de widgets et Flutter assure leur rendu.
 
-Le sujet demande une liste fixe de 20 entiers et une liste résultat de **deux** valeurs. La mention « dixième » désigne le deuxième élément au vu de cette consigne. La somme des pairs est à l’indice 0 et celle des impairs à l’indice 1.
+**QS2 : Comparer le Framework Flutter et le Framework Ionic.**
 
-**main.dart · programme Dart**
+**Réponse :** Les deux permettent le développement multiplateforme. Flutter utilise Dart et rend ses propres widgets. Ionic utilise des technologies web, notamment HTML, CSS et JavaScript, pour afficher l’interface mobile dans une WebView.
+
+**QS3 : Donner et expliquer un concept de la POO non supporté par Dart.**
+
+**Réponse :** Dart ne prend pas en charge l’héritage multiple de classes. Le mot-clé `extends` fait hériter une classe d’une seule superclasse. Une classe peut toutefois implémenter plusieurs interfaces avec `implements`.
+
+**QS4 : Donner les outils nécessaires pour développer un projet Flutter et pour tester le projet Android natif généré.**
+
+**Réponse :** Pour développer, il faut le SDK Flutter avec Dart et Android Studio avec les plugins Flutter et Dart. Pour compiler et tester sous Android, il faut le SDK Android et un émulateur Android ou un téléphone Android en mode débogage.
+
+### Exercice 1 · Langage de programmation Dart
+
+**Question : Écrire une fonction Somme_Paire_Impaire qui reçoit une liste fixe de 20 nombres de type int et retourne une liste de deux entiers contenant la somme des pairs et la somme des impairs. Écrire la fonction de haut niveau main qui définit la liste, appelle la fonction et affiche les deux sommes.**
+
+**Réponse :** `main.dart`
 
 ```dart
 List<int> Somme_Paire_Impaire(List<int> nombres) {
@@ -408,15 +265,11 @@ void main() {
 }
 ```
 
-Pour les entiers de 1 à 20, le programme affiche **110** pour les pairs et **100** pour les impairs. `growable: false` fixe la taille de la liste d’entrée.
+## DS 2024–2025 · Widgets Flutter
 
-## DS 2024–2025 · Trois widgets centrés
+**Exercice 2 : Écrire une application Flutter pour afficher au centre et en colonne les trois widgets suivants : Text, Icon et ElevatedButton.**
 
-### Exercice 2 · Text, Icon et ElevatedButton
-
-Le `Center` centre la colonne et `MainAxisSize.min` lui donne la hauteur de ses trois enfants. L’action du bouton est libre dans le sujet. Ici, le bouton écrit un message dans la console.
-
-**main.dart · application Flutter**
+**Réponse :** `main.dart`
 
 ```dart
 import 'package:flutter/material.dart';
@@ -450,55 +303,33 @@ class MyApp extends StatelessWidget {
 }
 ```
 
-## DS 2025–2026 · Questions et exercice Dart
+## DS 2025–2026 · Questions de cours
 
-| Question | Réponse |
-| --- | --- |
-| 1 · Types d’applications multi-OS | Web mobile/PWA dans le navigateur, hybride avec une interface web embarquée, multiplateforme à rendu dédié comme Flutter. Pour situer ces approches, une application native par OS a une base spécifique à la plateforme. |
-| 2 · Structure d’un projet Flutter | `lib/` contient le code Dart, `lib/main.dart` est le point d’entrée, `pubspec.yaml` décrit les dépendances et ressources, `test/` contient les tests, `android/` et `ios/` portent l’intégration aux plateformes. |
-| 3 · Scaffold, Center, Row et Text | `Scaffold` structure l’écran. `Center` centre son enfant. `Row` dispose ses enfants horizontalement. `Text` affiche une chaîne. |
-| 4 · StatelessWidget et StatefulWidget | Le premier n’a pas d’objet `State` mutable propre. Le second conserve un état dans son objet `State` et utilise `setState` pour demander la reconstruction. |
-| 5 · Outils Flutter | Flutter SDK, Dart, Android Studio avec plugins, Android SDK et un appareil ou émulateur. |
+**Q1 : Donner et expliquer brièvement les types des applications mobile multi-OS.**
 
-### Exercice 1 · Somme des entiers pairs et impairs
+**Réponse :** Une application web mobile s’exécute dans le navigateur. Une application hybride embarque une interface web dans une application mobile, comme Ionic. Une application multiplateforme avec rendu natif ou dédié partage une base de code et fournit une interface mobile, comme React Native ou Flutter.
 
-Le DS reprend le même exercice Dart que le sujet 2024–2025. La fonction et le `main` ci-dessous correspondent aux deux éléments demandés. La somme des impairs occupe la deuxième case.
+**Q2 : Donner et expliquer la structure d’un projet Flutter.**
 
-**main.dart · programme Dart**
+**Réponse :** `lib/` contient le code Dart et `lib/main.dart` est le point d’entrée. `pubspec.yaml` déclare les dépendances et les ressources. `android/`, `ios/` et `web/` contiennent les fichiers propres aux plateformes. `test/` contient les tests.
 
-```dart
-List<int> Somme_Paire_Impaire(List<int> nombres) {
-  int sommePaire = 0;
-  int sommeImpaire = 0;
+**Q3 : Expliquer les notions suivantes en Flutter : Scaffold, Center, Row et Text.**
 
-  for (final n in nombres) {
-    if (n % 2 == 0) {
-      sommePaire += n;
-    } else {
-      sommeImpaire += n;
-    }
-  }
+**Réponse :** `Scaffold` fournit la structure d’une page. `Center` centre son enfant. `Row` aligne ses enfants horizontalement. `Text` affiche une chaîne de caractères.
 
-  return [sommePaire, sommeImpaire];
-}
+**Q4 : Comparer les widgets types StatelessWidget et StatefulWidget.**
 
-void main() {
-  final nombres = List<int>.generate(
-    20, (index) => index + 1, growable: false,
-  );
-  final sommes = Somme_Paire_Impaire(nombres);
-  print('Somme paire : ' + sommes[0].toString());
-  print('Somme impaire : ' + sommes[1].toString());
-}
-```
+**Réponse :** Un `StatelessWidget` ne possède pas d’état mutable propre. Un `StatefulWidget` conserve les données modifiables dans un objet `State`. L’appel à `setState` demande la reconstruction du widget après une modification.
 
-## DS 2025–2026 · Trois widgets de saisie et d’affichage
+### Exercice 1 · Langage de programmation Dart
 
-### Exercice 2 · TextField, IconButton et ListTile
+**Réponse :** Voir l’exercice 1 du DS 2024–2025, `Somme_Paire_Impaire`.
 
-Les trois widgets sont centrés dans une colonne. Le champ accepte un texte, le bouton est actif et le `ListTile` affiche une ligne. Le sujet demande leur affichage. L’action du bouton ci-dessous se limite à un message dans la console.
+## DS 2025–2026 · Widgets Flutter
 
-**main.dart · application Flutter**
+**Exercice 2 : Écrire une application Flutter pour afficher au centre d’une page les trois widgets suivants : TextField, IconButton et ListTile.**
+
+**Réponse :** `main.dart`
 
 ```dart
 import 'package:flutter/material.dart';
@@ -541,25 +372,27 @@ class MyApp extends StatelessWidget {
 }
 ```
 
-## Examen 2025–2026 · PointInteret · Questions corrigées
+## Examen 2025–2026 · PointInteret
 
-| Question | Réponse |
-| --- | --- |
-| 1 · Deux manières de naviguer | Avec une route construite, `Navigator.push` reçoit une `MaterialPageRoute`. Avec des routes nommées, la table `routes` associe les noms aux écrans et `Navigator.pushNamed` ouvre la page. |
-| 2 · Deux caractéristiques de Dart | Dart est orienté objet et prend en charge classes et objets. Il permet les fonctions de haut niveau, par exemple `main()`, définies hors d’une classe. |
-| 3 · Flutter et Ionic | Flutter emploie Dart et son propre rendu de widgets. Ionic utilise les technologies web et une WebView pour son interface mobile empaquetée. |
-| 4 · Intégrer des images | `Image.asset` pour une ressource déclarée dans `pubspec.yaml`, `Image.network` pour une URL, `Image.file` pour un fichier et `Image.memory` pour des octets. |
-| 5 · Outils de développement et de test | Flutter SDK avec Dart, Android Studio et ses plugins, Android SDK et un émulateur ou téléphone Android. |
+### Questions de cours
 
-### Exercice · Données et deux écrans
+**Q1 : Citer et expliquer les deux manières de routage et navigation offerts par Flutter.**
 
-L’accueil saisit et ajoute un point d’intérêt. Le bouton flottant ouvre `Details`, qui affiche la liste. Chaque `ListTile` affiche la désignation, l’adresse, le score et la description. Le code sert à vérifier l’unicité.
+**Réponse :** En navigation directe (*Route Transition*), `Navigator.push` reçoit une route, par exemple une `MaterialPageRoute` construite avec le widget cible. En navigation nommée (*Named Route*), les écrans sont associés à des noms dans `MaterialApp.routes`, puis `Navigator.pushNamed` ouvre la route par son nom. `Navigator.pop` permet le retour.
 
-Le sujet ne fixe pas le type du code. La solution choisit `String`, ce qui permet de saisir un identifiant comme `P01`. Le score est un `int`, sans règle de plage indiquée dans le sujet. La liste reste en mémoire pendant l’exécution.
+**Q2 : Donner et expliquer deux spécifications du langage Dart.**
 
-### Q1 · Classe PointInteret
+**Réponse :** Dart est orienté objet. Il regroupe les données et les méthodes dans des classes dont on crée des objets. Il prend aussi en charge les fonctions de haut niveau, déclarées directement dans un fichier Dart, comme la fonction `main()`.
 
-**point_interet.dart**
+**Q4 : Expliquer les manières pour intégrer les images en Flutter.**
+
+**Réponse :** `Image.asset` charge une ressource déclarée dans `pubspec.yaml`. `Image.network` charge une image par son URL. `Image.file` affiche un fichier local et `Image.memory` affiche des octets déjà chargés. Le constructeur `Image` peut aussi recevoir un `ImageProvider`.
+
+### Exercice · PointInteret
+
+**Q1 : Écrire le code de la classe PointInteret (les variables et les constructeurs).**
+
+**Réponse :** `point_interet.dart`
 
 ```dart
 class PointInteret {
@@ -579,11 +412,11 @@ class PointInteret {
 }
 ```
 
-## PointInteret · Point d’entrée et routage (Q2)
+## PointInteret · Point d’entrée et routage
 
-Le widget racine est un `StatelessWidget`. Il définit les routes `/` et `/details`. L’état de la liste appartient à `Accueil`.
+**Q2 : Écrire le programme main et le widget racine MyApp (avec routage).**
 
-**main.dart · PointInteret**
+**Réponse :** `main.dart`
 
 ```dart
 import 'package:flutter/material.dart';
@@ -608,13 +441,11 @@ class MyApp extends StatelessWidget {
 }
 ```
 
-L’écran d’accueil appelle `Navigator.pushNamed` et envoie sa liste via `arguments`. L’écran de détail l’utilise comme source de `ListView.builder`.
+## PointInteret · Accueil et ajout
 
-## PointInteret · Accueil, saisie et ajout (Q3)
+**Q3 : Écrire le code du widget Accueil.**
 
-Placez cette partie et la suivante dans le même fichier `accueil.dart`. `ajouter()` vérifie les champs, convertit le score, contrôle l’unicité du code et ajoute le point à la liste.
-
-**accueil.dart · partie 1 sur 2**
+**Réponse :** `accueil.dart`, partie 1 sur 2.
 
 ```dart
 import 'package:flutter/material.dart';
@@ -667,9 +498,9 @@ class _AccueilState extends State<Accueil> {
   }
 ```
 
-## PointInteret · Accueil, formulaire et bouton flottant (Q3)
+## PointInteret · Formulaire et bouton flottant
 
-**accueil.dart · partie 2 sur 2, à coller après la méthode ajouter**
+**Réponse Q3 (suite) :** `accueil.dart`, partie 2 sur 2.
 
 ```dart
   @override
@@ -727,11 +558,11 @@ class _AccueilState extends State<Accueil> {
 }
 ```
 
-Le bouton « Ajouter » reste sur l’accueil. Le `FloatingActionButton` ouvre la deuxième interface à tout moment.
+## PointInteret · Détails
 
-## PointInteret · Écran Details et résultats (Q4)
+**Q4 : Écrire le code du widget Details (qui affiche la liste des points d’intérêt).**
 
-**details.dart · PointInteret**
+**Réponse :** `details.dart`
 
 ```dart
 import 'package:flutter/material.dart';
@@ -767,9 +598,118 @@ class Details extends StatelessWidget {
 }
 ```
 
-| Saisie / action | Résultat attendu |
-| --- | --- |
-| Ajouter P01 avec le score 8 | Ajout d’un point dans la liste |
-| Ajouter un deuxième point avec le code P01 | Refus avec le message « Ce code existe déjà. » |
-| Saisir un score non entier | Refus de l’ajout |
-| Ouvrir la liste avec le bouton flottant | La ligne donne la désignation, l’adresse, le score et la description. Le code sert uniquement à l’identification |
+## Questions générales · Flutter et environnement
+
+**Q1 : Qu’est-ce que Flutter et comment fonctionne-t-il ?**
+
+**Réponse :** Flutter est un SDK open source multiplateforme qui utilise Dart. Les widgets sont organisés en arbre sous un widget racine. Le moteur de Flutter assure leur rendu, et l’intégration à la plateforme donne accès aux fonctions de l’appareil.
+
+**Q2 : Quelles sont les couches de l’architecture Flutter ?**
+
+**Réponse :** L’interface utilise des composants comme Material ou Cupertino, puis les widgets et la couche de rendu. Le moteur et l’intégration à la plateforme prennent en charge le rendu et l’accès aux services du système.
+
+**Q3 : Quelle différence entre une application native, hybride et multiplateforme ?**
+
+**Réponse :** Une application native par OS utilise les outils de sa plateforme. Une application hybride utilise une interface web embarquée. Une application multiplateforme partage une base de code entre plusieurs cibles. Flutter utilise Dart et son moteur de rendu, tandis qu’Ionic utilise une interface web.
+
+**Q4 : Quels outils permettent de développer et de tester sous Android ?**
+
+**Réponse :** Le SDK Flutter inclut Dart. Android Studio et ses plugins servent au développement. Le SDK Android sert à compiler, et un émulateur ou un téléphone en mode débogage sert à tester.
+
+**Q5 : Quels sont les fichiers et dossiers principaux d’un projet Flutter ?**
+
+**Réponse :** `lib/main.dart` est le point d’entrée et `lib/` contient le code. `pubspec.yaml` déclare les dépendances et ressources. Les répertoires `android/`, `ios/` et `web/` contiennent les fichiers des plateformes. `test/` contient les tests.
+
+**Q6 : À quoi servent flutter doctor, flutter pub get et flutter run ?**
+
+**Réponse :** `flutter doctor` contrôle l’environnement. `flutter pub get` récupère les dépendances. `flutter run` lance l’application sur l’appareil sélectionné.
+
+**Q7 : À quoi sert le hot reload ?**
+
+**Réponse :** Il applique des modifications de code pendant le développement et reconstruit l’interface en conservant généralement l’état courant.
+
+## Questions générales · Langage Dart
+
+**Q1 : Quelles sont les caractéristiques principales de Dart ?**
+
+**Réponse :** Dart est un langage open source, structuré et orienté objet, de syntaxe proche du C. Il est typé et peut inférer le type d’une variable. Il permet aussi de déclarer des fonctions hors d’une classe.
+
+**Q2 : Quel est le rôle de main() et de runApp() ?**
+
+**Réponse :** `main()` est le point d’entrée. Dans Flutter, `runApp()` reçoit le widget racine de l’application.
+
+**Q3 : Comment représenter un ensemble de valeurs ou un objet à clés ?**
+
+**Réponse :** `List<T>` contient une suite ordonnée de valeurs. `Map<K,V>` associe des clés à des valeurs. Une liste de taille fixe s’obtient avec `List<int>.filled(20, 0)` ou avec `List.generate(..., growable: false)`.
+
+**Q4 : Comment tester la parité d’un entier et lire un nombre saisi ?**
+
+**Réponse :** Un entier est pair si `n % 2 == 0`. `int.tryParse(texte)` renvoie l’entier si la conversion réussit, ou `null` si le texte est invalide.
+
+**Q5 : Dart permet-il l’héritage multiple de classes ?**
+
+**Réponse :** Dart applique l’héritage simple avec `extends`. Une classe peut implémenter plusieurs interfaces avec `implements` et réutiliser du comportement à l’aide de mixins.
+
+**Q6 : Peut-on surcharger les méthodes ou les constructeurs par signature ?**
+
+**Réponse :** Deux méthodes ou constructeurs de même nom ne peuvent pas être différenciés par leurs seuls paramètres. Dart propose des paramètres optionnels et des constructeurs nommés. Une méthode héritée peut être redéfinie avec `@override`. Certains opérateurs peuvent aussi être redéfinis.
+
+**Q7 : Quelle différence entre les modes JIT et AOT dans Flutter mobile ?**
+
+**Réponse :** Le JIT compile pendant l’exécution en développement. L’AOT compile à l’avance pour la version de production.
+
+## Questions générales · Widgets, état et événements
+
+**Q1 : Qu’est-ce qu’un widget et quel est le rôle de build() ?**
+
+**Réponse :** Un widget décrit une partie de l’interface ou sa mise en page. `build()` retourne l’arbre de widgets à afficher pour cet écran ou composant.
+
+**Q2 : Quel est le rôle de MaterialApp et Scaffold ?**
+
+**Réponse :** `MaterialApp` configure l’application, son thème et ses routes. `Scaffold` structure une page avec notamment `appBar`, `body` et `floatingActionButton`.
+
+**Q3 : Quel est le rôle de Center, Row, Column et Expanded ?**
+
+**Réponse :** `Center` centre son enfant. `Row` place ses enfants horizontalement et `Column` les place verticalement. `Expanded` affecte à un enfant l’espace restant dans un `Row` ou une `Column`.
+
+**Q4 : Quels widgets servent à afficher, saisir ou déclencher une action ?**
+
+**Réponse :** `Text` affiche une chaîne, `Icon` une icône et `TextField` une zone de saisie. `ElevatedButton` et `IconButton` déclenchent leur fonction `onPressed`. `Slider` sélectionne une valeur et appelle `onChanged`.
+
+**Q5 : Comment choisir entre StatelessWidget et StatefulWidget ?**
+
+**Réponse :** `StatelessWidget` convient à un widget sans état mutable propre. Pour un compteur, une saisie ou une liste qui change, `StatefulWidget` utilise un objet `State` et `setState` demande la reconstruction.
+
+**Q6 : Comment afficher une liste et sélectionner un élément ?**
+
+**Réponse :** `ListView.builder` construit les lignes à partir du nombre d’éléments et de leur indice. `ListTile` représente une ligne et `onTap` gère sa sélection.
+
+**Q7 : Comment gérer les événements de l’utilisateur ?**
+
+**Réponse :** Le widget reçoit une fonction appelée lors de l’événement, par exemple `onPressed` pour un bouton et `onChanged` pour un champ. `GestureDetector` détecte notamment un toucher avec `onTap`, un appui long avec `onLongPress` ou un déplacement avec `onPanUpdate`.
+
+## Questions générales · Navigation, images, réseau et animation
+
+**Q1 : Quels sont les deux modes de navigation ?**
+
+**Réponse :** `Navigator.push` ouvre une route construite avec le widget cible. `Navigator.pushNamed` ouvre un écran enregistré sous un nom dans `routes`. `Navigator.pop` ferme la route courante.
+
+**Q2 : Comment transmettre un objet à une page ?**
+
+**Réponse :** Avec une route directe, on transmet l’objet au constructeur de l’écran. Avec une route nommée, on le passe dans `arguments` et on le récupère via `ModalRoute.of(context)!.settings.arguments`.
+
+**Q3 : Comment afficher une image selon sa source ?**
+
+**Réponse :** `Image.asset` utilise une ressource du projet, `Image.network` une URL, `Image.file` un fichier local et `Image.memory` des octets. Les ressources livrées avec l’application sont déclarées sous `flutter: assets:` dans `pubspec.yaml`.
+
+**Q4 : Comment consommer une API REST qui renvoie du JSON ?**
+
+**Réponse :** On déclare `http` dans `pubspec.yaml`, construit l’URI, attend `http.get` et contrôle le statut HTTP. `jsonDecode` convertit le corps en objets Dart, puis `setState` actualise l’affichage.
+
+**Q5 : Comment lire une entrée d’un formulaire et actualiser une liste ?**
+
+**Réponse :** Un `TextEditingController` permet de lire le texte saisi. On valide les champs, crée l’objet, puis l’ajoute à la liste dans `setState`. Les contrôleurs sont libérés dans `dispose()`.
+
+**Q6 : Quel est le rôle de Animation et Tween en Flutter ?**
+
+**Réponse :** `Animation<T>` fournit une valeur qui varie dans le temps. `Tween<T>` définit l’interpolation entre une valeur de début et une valeur de fin, par exemple pour animer un déplacement ou une couleur.
