@@ -1,0 +1,11 @@
+------------flutter---------------
+Dart est un langage de programmation open source structure et oriente objet avec une syntaxe style c
+Dart ne suporte pas les tableaux
+Dart est un langage compile et interprete comme java
+IDE DARTAPAD / Eclipse avec plugin dart / Intellij /Android Studio avec new dart project et SDK DART
+Dart n'accepte pas surcharge
+
+install dart dans eclipse
+help -> marketplace -> dart plugin Dart4E
+
+slider n = 69
