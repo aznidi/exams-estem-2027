@@ -1,498 +1,309 @@
 # Business Intelligence
 
-## Examen 2024–2025 · Consultations
+## 1. Théorie · Décisionnel et entrepôt de données
 
-### Exercice 1 · Définition
+**Q1 : Qu’est-ce que la Business Intelligence ?**
 
-**Q1 : Définir la Business Intelligence.**
+**Réponse :** La Business Intelligence (BI), ou informatique décisionnelle, regroupe les méthodes et les outils qui collectent, préparent, analysent et présentent les données pour aider à la prise de décision.
 
-**Réponse :** La Business Intelligence (BI), ou informatique décisionnelle, regroupe les méthodes et les outils qui collectent, préparent et analysent les données pour aider les décideurs à piloter l’activité.
+**Q2 : Quels sont les rôles du système opérant, du système d’information et du système de pilotage ?**
 
-### Exercice 2 · Modélisation
+**Réponse :** Le système opérant réalise les activités de l’entreprise. Le système d’information collecte, mémorise et diffuse l’information. Le système de pilotage analyse les résultats, prend les décisions et contrôle leur exécution.
 
-**Q1 : Quelles sont les tables de faits et les tables de dimensions ?**
+**Q3 : Quelle est la différence entre un système opérationnel (OLTP) et un système décisionnel (OLAP) ?**
 
-**Réponse :** `FaitConsultation` est la table de faits. Une ligne représente une consultation. Les trois dimensions sont `DimPersonne`, `DimMedecin` et `DimDate`.
+**Réponse :** L’OLTP enregistre les opérations courantes, comme la création d’une réservation. L’OLAP facilite l’analyse de volumes de données selon plusieurs dimensions, par exemple le nombre de réservations par mois, hôtel et région.
 
-**Q2 : Quelles sont les mesures ?**
+**Q4 : Qu’est-ce qu’un Data Warehouse et quelles sont ses caractéristiques ?**
 
-**Réponse :** Le nombre de consultations se calcule en comptant les lignes. Le montant total est la somme des prix et le prix moyen correspond à la moyenne des prix.
+**Réponse :** Un Data Warehouse est un entrepôt destiné à l’analyse et à la prise de décision. Il conserve des données **orientées sujet** comme les ventes, **intégrées** entre plusieurs sources, **historisées** sur plusieurs périodes et **non volatiles**, donc relativement stables après leur chargement.
 
-**Q3 : Quelles sont les hiérarchies des dimensions ?**
+**Q5 : Qu’est-ce qu’un Data Mart ?**
 
-**Réponse :** Dans la dimension Date, on descend de l’année au trimestre, puis au mois et au jour. Dans la dimension Médecin, on descend de la spécialité au médecin. Le sexe est un attribut de Personne. L’adresse donnée dans le sujet permet une hiérarchie géographique si elle est décomposée en niveaux fiables.
+**Réponse :** Un Data Mart est un ensemble de données décisionnelles centré sur un métier ou un domaine, comme les ressources humaines ou les ventes.
 
-**Q4 : Tracer le schéma en étoile dimensionnel de l’entrepôt et préciser la nature des tables et des champs.**
+**Q6 : Quel est le rôle de l’ETL ?**
 
-**Réponse :** Les trois dimensions sont liées directement au fait en 1 à N. CP signifie clé primaire et CE signifie clé étrangère.
+**Réponse :** L’ETL alimente l’entrepôt. Il **extrait** les données des sources, les **transforme** en contrôlant leur qualité et en harmonisant leurs formats, puis les **charge** dans le système cible. On charge généralement les dimensions avant les faits pour pouvoir rattacher les faits aux bonnes clés de dimensions.
+
+**Q7 : Donner trois anomalies capables de fausser une analyse.**
+
+**Réponse :** Un doublon gonfle les totaux. Une clé étrangère orpheline empêche d’associer correctement un fait à sa dimension. Des montants exprimés dans plusieurs devises sans conversion rendent la somme ou la moyenne incohérente.
+
+**Q8 : À quoi sert un tablespace dans PostgreSQL ?**
+
+**Réponse :** Un tablespace désigne un emplacement du système de fichiers utilisé pour stocker des objets tels que des tables ou des index. Il permet notamment de répartir les objets entre différents supports de stockage.
+
+## 1. Théorie · Modélisation dimensionnelle
+
+**Q9 : Qu’est-ce que le grain d’une table de faits ?**
+
+**Réponse :** Le grain définit ce qu’une ligne représente. Une ligne peut correspondre à une consultation, à une ligne de commande ou à un salarié à la clôture d’un mois. On fixe le grain avant de choisir les dimensions et les mesures.
+
+**Q10 : Que contiennent les tables de faits et de dimensions ?**
+
+**Réponse :** Une table de faits enregistre les événements ou observations. Elle porte les clés étrangères vers les dimensions et les valeurs à analyser. Une dimension décrit un axe d’analyse et fournit les attributs permettant de filtrer ou de regrouper les faits.
+
+**Q11 : Qu’est-ce qu’une hiérarchie dimensionnelle ?**
+
+**Réponse :** Une hiérarchie relie des niveaux du plus général au plus détaillé. Avec Année → Trimestre → Mois → Jour, on peut passer du chiffre d’affaires annuel au détail journalier.
+
+**Q12 : Quelle est la différence entre un schéma en étoile et un schéma en flocon ?**
+
+**Réponse :** En étoile, les dimensions sont reliées directement au fait. En flocon, certains attributs sont déplacés dans des sous-dimensions. Par exemple, Région peut filtrer Ville, puis Hôtel, puis Réservation.
 
 ```mermaid
 flowchart TD
-    A["DimPersonne"] --> F["FaitConsultation"]
-    B["DimMedecin"] --> F
+    A["DimClient"] --> F["FaitReservation"]
+    B["DimHotel"] --> F
     C["DimDate"] --> F
 ```
 
-| Table | Clés et champs |
-| --- | --- |
-| FaitConsultation | `IdConsultation` (CP ajoutée), `IdPersonne`, `IdMedecin`, `IdDate` (CE), `Prix` (mesure). |
-| DimPersonne | `IdPersonne` (CP), nom, téléphone, adresse, sexe. |
-| DimMedecin | `IdMedecin` (CP), téléphone, adresse, spécialité. |
-| DimDate | `IdDate` (CP), date, mois, trimestre, année. |
+Dans cette étoile, une ligne du fait représente une réservation. La table contient les clés des trois dimensions et le prix total. Une ligne de dimension peut correspondre à plusieurs réservations.
 
-**Q5 : Transformer le schéma précédent en schéma en flocon de neige.**
+**Q13 : À quoi servent les clés primaire, étrangère et de substitution ?**
 
-**Réponse :** On crée `DimSpecialite(IdSpecialite CP, Libelle)` et on remplace le libellé de spécialité dans `DimMedecin` par `IdSpecialite` (CE). Le chemin de filtre devient Spécialité → Médecin → Consultation. Les dimensions Personne et Date restent reliées au fait.
+**Réponse :** La clé primaire identifie une ligne. La clé étrangère référence une clé d’une autre table. Une clé de substitution est un identifiant technique créé dans l’entrepôt, par exemple pour identifier chaque version d’un employé.
 
-## Examen 2024–2025 · Tableau de bord des agences
+**Q14 : Peut-on additionner toutes les mesures dans le temps ?**
 
-### Exercice 2 · Assurance, page 2 du sujet
+**Réponse :** On peut additionner les montants de vente de plusieurs mois. On lit l’effectif à une date de référence, car additionner les effectifs mensuels recompte les salariés présents plusieurs mois. Un panier moyen global se recalcule en divisant le CA total par le nombre total de commandes distinctes.
 
-**Q1a–b : Citer quatre indicateurs pour le suivi des agences et justifier leur choix.**
+## 1. Théorie · Modèle Power BI et indicateurs
 
-**Réponse :**
+**Q15 : Comment choisir un fait, des dimensions et des mesures à partir d’un énoncé ?**
 
-| Indicateur | Calcul et utilité |
-| --- | --- |
-| Montant total | Somme de `Montant`, pour comparer la valeur des contrats par agence. |
-| Nombre de contrats | Somme de `Nombre`, pour mesurer le volume de contrats. Chaque ligne peut en regrouper plusieurs. |
-| Montant moyen par contrat | Montant total divisé par le nombre de contrats, pour comparer la valeur moyenne selon l’agence ou le type. |
-| Nombre d’agences représentées | Nombre de codes agence distincts dans les lignes visibles, pour connaître la couverture de la période. |
+**Réponse :** On identifie l’événement à analyser, on précise ce qu’une ligne représente, puis on sépare les axes d’analyse des valeurs à calculer.
 
-**Q1c : Proposer quatre visuels pour afficher ces indicateurs dans Power BI et expliquer leur choix.**
+| Domaine | Fait et grain | Axes d’analyse | Mesures |
+| --- | --- | --- | --- |
+| Santé | Une ligne par consultation | Personne, médecin, date | Nombre de consultations, montant, prix moyen |
+| Hôtellerie | Une ligne par réservation | Client, hôtel, chambre, date | Réservations, CA, nuitées |
+| Ressources humaines | Une ligne par salarié actif à la clôture d’un mois | Employé, organisation, contrat, date | Effectif de clôture, salaire moyen, jours d’absence des salariés recensés |
+| Vente | Une ligne par article dans une commande | Produit, client, agence, date | CA, commandes distinctes, unités vendues |
 
-**Réponse :** Un graphique en colonnes compare les montants totaux par agence. Une courbe affiche l’évolution du nombre de contrats par année et mois. Des barres horizontales comparent le montant moyen par type de contrat. Une carte affiche le nombre d’agences représentées.
+**Q16 : Quelle est la différence entre Power Query et DAX ?**
 
-**Q2a : Écrire une mesure qui calcule la somme des montants de janvier 2024.**
+**Réponse :** Power Query prépare les données avant leur chargement, par exemple en corrigeant les types ou en harmonisant les dates. DAX calcule des colonnes, des tables et des mesures dans le modèle.
 
-**Réponse :** On utilise la mesure de base `[Montant total]` avec les filtres de janvier 2024. `Mois` est un entier de 1 à 12.
+**Q17 : Quelle est la différence entre un indicateur et un KPI ?**
 
-```dax
-Montant total = SUM(Ventes[Montant])
+**Réponse :** Un indicateur donne une information mesurable, comme le nombre mensuel de commandes. Un KPI (*Key Performance Indicator*, indicateur clé de performance) mesure la progression vers un objectif métier. Il faut préciser la valeur mesurée, son périmètre, la période et la cible.
 
-Montant janvier 2024 =
-CALCULATE(
-    [Montant total],
-    Calendrier[Année] = 2024,
-    Calendrier[Mois] = 1
-)
-```
+**Exemple :** Si le CA du mois atteint 180 000 DH pour une cible de 200 000 DH, le taux d’atteinte est de **90 %** et l’écart à la cible est de **−20 000 DH**.
 
-Le résultat attendu d’après le tableau est **1 200**. Dans Power Query, on peut construire `DateMois` avec `#date([Annee], [Mois], 1)` et relier cette colonne à `Calendrier[Date]`. Les filtres sur l’agence et le contrat passent par les relations `Agence[CdAgence]` vers `Ventes[Agence]` et `Contrat[Contrat]` vers `Ventes[type contrat]`.
+**Q18 : Quelles sont les étapes d’un projet Power BI ?**
 
-**Q2b : Décrire la formule `NbAgences = DISTINCTCOUNT(Ventes[Agence])`.**
+**Réponse :** On définit le besoin et les indicateurs. On collecte et prépare les données, on construit le modèle et ses relations, puis on crée et vérifie les mesures DAX. On conçoit le rapport, on le publie et on organise les accès et l’actualisation.
 
-**Réponse :** Elle compte les codes d’agence distincts présents dans les lignes filtrées. Une agence répétée plusieurs fois compte pour une seule. Le tableau contient cinq codes distincts au total et un seul pour janvier 2024. Une ligne dont le nombre de contrats est zéro peut tout de même faire compter son agence.
+## 2. DAX · Agréger, compter et calculer un ratio
 
-## DS 2025–2026 · Data Warehouse et Data Mining
+**Q1 : Quelle est la différence entre une colonne calculée et une mesure ?**
 
-### Exercice 1 · Définitions
+**Réponse :** Une colonne calculée contient une valeur par ligne, par exemple le montant d’une ligne de vente. Une mesure est évaluée selon le contexte de filtre du rapport, par exemple le CA de l’agence sélectionnée.
 
-**Q1 : Définir la table de faits, la table de dimensions et le Data Warehouse.**
+Les exemples utilisent `Ventes` au grain ligne de commande. Une commande peut donc apparaître plusieurs fois. Les identifiants de commande sont renseignés. Créer chaque formule séparément dans **Nouvelle mesure** ou **Nouvelle colonne**, selon son type.
 
-**Réponse :** Une table de faits enregistre des événements ou des observations à une granularité définie. Elle contient les clés étrangères des dimensions et les valeurs à analyser. Une table de dimensions décrit un axe d’analyse et fournit les attributs de filtrage et de regroupement. Un Data Warehouse est un entrepôt de données orientées sujet, intégrées, historisées et non volatiles, conçu pour la prise de décision.
-
-### Exercice 2 · Modélisation des ressources humaines
-
-**Q1 : Quelles sont les tables de faits ?**
-
-**Réponse :** `FaitRH` contient une ligne par employé actif à chaque fin de mois, avec son salaire mensuel et ses jours d’absence du mois. `FaitPrime` contient une ligne annuelle par employé éligible, avec la prime de l’année. On renseigne zéro si l’employé est éligible et n’a rien reçu. Les deux grains permettent d’analyser les absences par mois et la prime par année.
-
-**Q2 : Quelles sont les mesures ?**
-
-**Réponse :** L’effectif à la clôture compte les employés distincts du mois de référence. La part d’employés est l’effectif du groupe divisé par l’effectif total de la même période. Le salaire moyen à la clôture est la moyenne des salaires du mois de référence, exprimés dans une devise commune. On somme les jours d’absence et on moyenne les primes au grain annuel défini.
-
-**Q3 : Combien de tables de dimensions sont retenues et quelles sont-elles ?**
-
-**Réponse :** Cinq dimensions sont retenues et partagées par les deux faits.
-
-| Dimension | Clé primaire et principaux attributs |
-| --- | --- |
-| Employé | `IdEmploye`, numéro d’employé, nom, sexe, naissance, date d’engagement, situation familiale. |
-| Organisation | `IdOrganisation`, service, compagnie, pays. |
-| Contrat | `IdContrat`, type de contrat. |
-| Grade | `IdGrade`, grade de 1 à 25 et statut Cadre si le grade est supérieur à 20. |
-| Date | `IdDate`, date, mois, trimestre et année. |
-
-On rattache chaque observation à l’organisation, au contrat et au grade de sa période. L’âge et l’ancienneté se calculent à la date d’observation à partir de la naissance et de l’engagement. Si la situation familiale doit être analysée dans le temps, on conserve ses versions dans la dimension Employé avec une clé technique et on utilise la version valable à la date d’observation.
-
-**Q4 : Quelles sont les hiérarchies des dimensions ?**
-
-**Réponse :** Année → Trimestre → Mois → Jour, Pays → Compagnie → Service et Statut Cadre → Grade. Le sexe et le type de contrat sont utilisables comme filtres.
-
-## DS 2025–2026 · Schémas RH et qualité des données
-
-### Exercice 2 · Suite
-
-**Q5 : Tracer le schéma en étoile dimensionnel de l’entrepôt.**
-
-**Réponse :** Chaque fait est au centre de sa propre étoile. Les deux étoiles partagent les cinq dimensions du tableau précédent. Chaque dimension est liée en 1 à N à chaque fait.
-
-```mermaid
-flowchart TD
-    A["Employé"] --> F["FaitRH"]
-    B["Organisation"] --> F
-    C["Contrat"] --> F
-    D["Grade"] --> F
-    E["Date"] --> F
-```
-
-| Fait | Clés étrangères | Mesures stockées |
+| Besoin | Fonction | Point à retenir |
 | --- | --- | --- |
-| FaitRH | Employé, Organisation, Contrat, Grade, Date de clôture mensuelle. | Salaire mensuel et jours d’absence. |
-| FaitPrime | Employé, Organisation, Contrat, Grade, Date de clôture annuelle. | Montant de la prime. |
-
-**Q6 : Transformer le schéma précédent en schéma en flocon de neige.**
-
-**Réponse :** On décompose Organisation en `DimService(IdService, IdCompagnie)`, `DimCompagnie(IdCompagnie, IdPays)` et `DimPays(IdPays, NomPays)`. Le pays filtre la compagnie, qui filtre le service, qui filtre les faits. Chaque fait porte `IdService` au lieu de `IdOrganisation`.
-
-**Application :** Pour l’effectif de la compagnie X au T1 2025, on filtre X et on compte les employés distincts à la clôture de mars 2025. Un classement par pays ou compagnie compare les effectifs et salaires moyens à date égale. Le montant de la prime annuelle peut servir d’indicateur pour comparer les profils et les tranches d’ancienneté. Un total des jours d’absence par mois montre les mois les plus touchés.
-
-### Exercice 3 · Stockage et fiabilité
-
-**Q1 : Dans PostgreSQL, à quoi sert un tablespace ? Quel est l’intérêt de stocker des tables dans différents tablespaces ?**
-
-**Réponse :** Un tablespace désigne un emplacement du système de fichiers où PostgreSQL peut stocker les fichiers d’objets tels que les tables et index. Plusieurs tablespaces permettent de répartir l’espace disque et de placer les objets très utilisés sur un stockage rapide et les archives sur un support moins coûteux.
-
-**Q2 : Donner trois anomalies possibles dans une table de faits et expliquer pourquoi elles faussent les analyses BI.**
-
-**Réponse :** Les doublons gonflent les sommes et les comptages. Une clé étrangère orpheline empêche de rattacher correctement le fait à son axe d’analyse. Un montant erroné, dû par exemple à une unité incohérente, fausse les sommes et les moyennes.
-
-## DS BI 2025–2026 · Tableau de bord RH
-
-Les définitions de l’exercice 1 figurent dans les corrigés de l’examen 2024–2025 et du DS Data Warehouse 2025–2026. Les Q1 à Q3 de l’exercice 2 reprennent les mêmes questions RH du DS Data Warehouse. Ses Q4 et Q5 correspondent aux Q5 et Q6 de ce corrigé. Pour la compagnie X au T1 2023, on applique la même méthode à la clôture de mars 2023.
-
-### Exercice 3 · Pilotage RH
-
-**Q1 : Citer des indicateurs pour un tableau de bord RH et justifier leur choix.**
-
-**Réponse :** L’effectif de clôture mesure la taille des équipes. Le salaire mensuel moyen compare les rémunérations. Le total de jours d’absence repère les périodes où les absences sont les plus nombreuses. Le nombre d’heures travaillées (NHT) mesure le volume de travail réalisé.
-
-**Q2 : Donner les étapes d’un projet de Business Intelligence et décrire chacune.**
-
-**Réponse :**
-
-| Étape | Travail réalisé |
-| --- | --- |
-| Cadrer | Identifier les besoins, les indicateurs, leurs formules et les axes d’analyse. |
-| Obtenir et préparer | Recenser les sources, extraire les données, corriger les types et les anomalies, puis charger les données. |
-| Modéliser | Définir le grain des faits, les dimensions et les relations du modèle. |
-| Calculer | Créer les mesures DAX et vérifier les résultats avec les données sources. |
-| Concevoir | Choisir les visuels et les filtres pour répondre aux questions métier. |
-| Publier et partager | Publier le rapport, gérer les accès et planifier l’actualisation. |
-
-**Q3 : Proposer quatre visuels permettant d’afficher ces indicateurs dans Power BI.**
-
-**Réponse :** Une carte affiche l’effectif de clôture. Des barres comparent le salaire moyen par compagnie. Une courbe montre les jours d’absence par mois. Une matrice présente le NHT par service et trimestre.
-
-**Q4 : Écrire une mesure pour le NHT de 2025, celui du premier trimestre 2025 et le cumul annuel.**
-
-**Réponse :** On part de `[NHT]` et de la table `Calendrier` du sujet. Le trimestre est numérique. Le cumul s’étend du 1ᵉʳ janvier à la dernière date visible.
+| Total, moyenne ou extrême | `SUM`, `AVERAGE`, `MIN`, `MAX` | Ces fonctions agrègent une colonne. |
+| Compter les lignes | `COUNTROWS` | Une ligne est comptée même quand une de ses colonnes est vide. |
+| Compter les valeurs renseignées | `COUNT` | Compte les valeurs non vides de la colonne. Pour les booléens, utiliser `COUNTA`. |
+| Compter les valeurs uniques | `DISTINCTCOUNT` | Une valeur répétée ne compte qu’une fois. Utiliser `DISTINCTCOUNTNOBLANK` pour ignorer les valeurs vides. |
+| Diviser | `DIVIDE` | Renvoie une valeur vide par défaut si le dénominateur est nul ou vide. |
+| Calculer par ligne puis sommer | `SUMX` | Évalue l’expression pour chaque ligne avant de sommer le résultat. |
 
 ```dax
-NHT 2025 = CALCULATE([NHT], Calendrier[annee] = 2025)
-
-NHT T1 2025 =
-CALCULATE(
-    [NHT],
-    Calendrier[annee] = 2025,
-    Calendrier[trimestre] = 1
-)
-
-NHT Cumul annuel = TOTALYTD([NHT], Calendrier[Date])
+CA = SUM(Ventes[Montant])
+Montant moyen par ligne = AVERAGE(Ventes[Montant])
+Unités vendues = SUM(Ventes[Quantite])
+Nombre de lignes = COUNTROWS(Ventes)
+Commandes = DISTINCTCOUNT(Ventes[IdCommande])
+Panier moyen = DIVIDE([CA], [Commandes])
+CA recalculé = SUMX(Ventes, Ventes[Quantite] * Ventes[PrixUnitaire])
 ```
 
-## DS BI 2025–2026 · Lecture des mesures DAX
+Deux lignes de 150 DH et 100 DH pour la même commande donnent **2 lignes**, **1 commande** et un **panier moyen de 250 DH**. La moyenne par ligne vaut **125 DH**. Le CA recalculé suppose des prix unitaires et des quantités exprimés sur la même base que le montant.
 
-### Exercice 3 · Q5
+**Variante Assurance :** Si une ligne agrège déjà plusieurs contrats, le nombre de contrats se calcule avec `SUM(Ventes[Nombre])`. Le montant moyen par contrat est le montant total divisé par cette somme.
 
-**Q5a : Décrire la formule `NHT_30`.**
+## 2. DAX · Filtres, conditions et parts du total
+
+**Q2 : Comment calculer une mesure pour une période imposée ?**
+
+**Réponse :** `CALCULATE` évalue une mesure en modifiant son contexte de filtre. Ici, `Calendrier` filtre `Ventes` par une relation active et les colonnes `Mois` et `Trimestre` sont numériques.
 
 ```dax
-NHT_30 =
-CALCULATE(
-    [NHT],
-    DATESBETWEEN('date'[Date], MAX('date'[Date]) - 30, MAX('date'[Date]))
-)
+CA 2024 = CALCULATE([CA], Calendrier[Annee] = 2024)
+
+CA janvier 2024 =
+CALCULATE([CA], Calendrier[Annee] = 2024, Calendrier[Mois] = 1)
+
+CA T1 2025 =
+CALCULATE([CA], Calendrier[Annee] = 2025, Calendrier[Trimestre] = 1)
 ```
 
-**Réponse :** Elle recalcule le NHT sur l’intervalle allant de la dernière date visible moins 30 jours à cette dernière date. Les deux bornes sont incluses, ce qui représente 31 dates si le calendrier les contient toutes. Pour compter exactement 30 dates en incluant la date de fin, on soustrait 29.
+Ces mesures imposent les filtres des colonnes citées et conservent les autres filtres, par exemple celui de l’agence. Le même principe s’applique au **nombre d’heures travaillées** en remplaçant `[CA]` par la mesure d’heures.
 
-**Q5b : Décrire la formule `NHT P`.**
+**Q3 : Comment filtrer sur une condition et calculer une part du total ?**
+
+**Réponse :** `FILTER` renvoie les lignes qui respectent une condition. Pour une part du total, on utilise `REMOVEFILTERS` sur la dimension dont on veut retirer le filtre au dénominateur.
 
 ```dax
-NHT P = CALCULATE([NHT], PREVIOUSDAY('date'[Date]))
+CA lignes de 500 DH ou plus =
+CALCULATE([CA], FILTER(Ventes, Ventes[Montant] >= 500))
+
+Part CA agence =
+DIVIDE([CA], CALCULATE([CA], REMOVEFILTERS(DimAgence)))
 ```
 
-**Réponse :** Elle recalcule le NHT pour la veille de la première date du contexte. Sur la ligne du 15 janvier, elle renvoie le NHT du 14 janvier. Si le visuel filtre du 10 au 15 janvier, la date de référence est le 10 janvier et la veille est le 9 janvier.
+Si une agence réalise 30 000 DH et que l’ensemble des agences totalise 120 000 DH pendant la période sélectionnée, sa part vaut **25 %**. Appliquer le format Pourcentage à la mesure.
 
-Dans ces deux formules, `'date'` est le nom de table écrit dans le sujet. Si le modèle nomme la table `Calendrier`, on remplace `'date'[Date]` par `Calendrier[Date]`.
+**Q4 : Quand utiliser `IF`, `SWITCH` et `VAR` ?**
 
-## Examen 2026–2027 · Réservations hôtelières
-
-### Exercice 1 · Définitions
-
-**Q1 : Définir les mesures et la Business Intelligence.**
-
-**Réponse :** Une mesure est une valeur d’analyse calculée à partir des faits, par exemple un total, une moyenne ou un comptage. En DAX, une mesure se recalcule selon les filtres. La définition de la Business Intelligence figure à l’exercice 1 du corrigé 2024–2025.
-
-### Exercice 2 · Modélisation
-
-**Q1 : Quelles sont les tables de faits ?**
-
-**Réponse :** `FaitReservation` contient une ligne par réservation et la clé `IdReservation` identifie chaque ligne.
-
-**Q2 : Quelles sont les mesures ?**
-
-**Réponse :** Le nombre de réservations est le nombre de lignes. Le chiffre d’affaires est la somme des prix totaux. La durée d’un séjour est la différence, en jours, entre le départ et l’arrivée. On peut sommer les nuitées ou calculer une durée moyenne.
-
-**Q3 : Combien de tables de dimensions sont retenues et quelles sont-elles ?**
-
-**Réponse :** Cinq dimensions sont retenues dans cette proposition. Ce sont Client, Hôtel, Chambre, Date et Moyen de paiement. La même dimension Date joue deux rôles, arrivée et départ.
-
-**Q4 : Tracer le schéma en étoile dimensionnel de l’entrepôt.**
-
-**Réponse :** Les cinq dimensions sont reliées directement à la table de faits. La réservation référence l’hôtel associé à la chambre. Le chargement contrôle la cohérence de ce rattachement.
-
-```mermaid
-flowchart TD
-    A["Client"] --> F["FaitReservation"]
-    B["Hôtel"] --> F
-    C["Chambre"] --> F
-    D["Date"] --> F
-    E["Paiement"] --> F
-```
-
-| Table | Clés et champs |
-| --- | --- |
-| FaitReservation | `IdReservation` (CP), `IdClient`, `IdHotel`, `IdChambre`, `IdArrivee`, `IdDepart`, `IdPaiement` (CE), `PrixTotal`, `NbNuits`. |
-| Dimensions | Client (identité, pays d’origine), Hôtel (ville, pays, catégorie, étoiles), Chambre (type, capacité, tarif), Date (mois, trimestre, année), Paiement (libellé). Chaque dimension a sa propre CP. |
-
-**Q5 : Transformer le schéma précédent en schéma en flocon de neige.**
-
-**Réponse :** On extrait Ville et Pays de la dimension Hôtel. `DimHotel` porte `IdVille` et `DimVille` porte `IdPays`. Le chemin devient Pays → Ville → Hôtel → Réservation. Le pays d’origine du client reste un attribut du client.
-
-Dans Power BI, on peut utiliser la relation active sur l’arrivée et activer celle du départ dans une mesure avec `USERELATIONSHIP`, ou utiliser une dimension Date par rôle.
-
-## Examen 2026–2027 · Tableau de bord e-commerce
-
-### Exercice 3 · Indicateurs et mesures DAX
-
-**Q1 : Citer quatre indicateurs clés pour analyser les performances commerciales et justifier le choix.**
-
-**Réponse :** Le chiffre d’affaires mesure la valeur des ventes. Le nombre de commandes distinctes mesure l’activité commerciale. Le nombre d’unités vendues mesure les volumes. Le panier moyen, obtenu en divisant le CA par le nombre de commandes, mesure la valeur moyenne d’une commande.
-
-**Q2 : Donner les étapes à suivre pour réaliser un projet de BI et décrire chaque étape.**
-
-**Réponse :** Les six étapes sont détaillées à la Q2 du tableau de bord RH 2025–2026. Ici, on les applique aux commandes et aux produits. On fixe le grain à la ligne de commande pour distinguer les quantités vendues et les commandes uniques.
-
-**Q3 : Proposer quatre visuels permettant d’afficher ces indicateurs dans Power BI.**
-
-**Réponse :** Une courbe suit le CA mensuel. Une carte affiche le nombre de commandes. Des barres comparent les unités vendues par catégorie de produit. Une courbe distincte montre l’évolution du panier moyen par mois.
-
-**Q4a–b : Écrire une mesure pour calculer le CA de 2024 et le cumul mensuel (MTD).**
-
-**Réponse :** `CALCULATE` applique le filtre sur l’année à la mesure `[CA]`. `TOTALMTD` calcule le CA du premier jour du mois jusqu’à la dernière date visible.
+**Réponse :** `IF` choisit entre deux résultats. `SWITCH` associe plusieurs cas à des résultats. `VAR` nomme un calcul intermédiaire que l’on peut utiliser dans l’expression après `RETURN`.
 
 ```dax
-CA 2024 = CALCULATE([CA], Calendrier[annee] = 2024)
+Statut objectif =
+VAR Cible = 200000
+RETURN IF([CA] >= Cible, "Atteint", "À améliorer")
 
-CA Cumul mensuel = TOTALMTD([CA], Calendrier[Date])
+Libellé du trimestre =
+SWITCH(Calendrier[Trimestre], 1, "T1", 2, "T2", 3, "T3", 4, "T4")
 ```
 
-**Q5a–b : Décrire les formules `CA_30` et `CA_P`.**
+`Statut objectif` est une mesure utilisée avec un filtre de mois et une cible mensuelle fixe. `Libellé du trimestre` est une colonne calculée dans `Calendrier`.
+
+## 2. DAX · Calendrier et calculs temporels
+
+**Q5 : Comment préparer le calendrier pour les calculs de temps ?**
+
+**Réponse :** Créer une table avec une ligne par jour, des dates uniques et continues sur les années analysées. Marquer la table comme table de dates, puis créer une relation active de `Calendrier[Date]` (1) vers `Ventes[DateVente]` (N). Utiliser la date du calendrier dans les visuels.
 
 ```dax
-CA_30 =
-CALCULATE(
-    [CA],
-    DATESBETWEEN(
-        Calendrier[Date], MAX(Calendrier[Date]) - 30, MAX(Calendrier[Date])
-    )
-)
-
-CA_P = CALCULATE([CA], PREVIOUSDAY(Calendrier[Date]))
-```
-
-**Réponse :** `CA_30` cumule le CA entre la dernière date visible moins 30 jours et cette date, soit jusqu’à 31 dates avec les bornes incluses. `CA_P` donne le CA de la veille de la première date visible. Ces deux formules reprennent la logique des mesures de NHT du DS 2025–2026.
-
-## DS 2026–2027 · Data Warehouse et Data Mining
-
-### Exercice 1 · ETL, faits et stockage
-
-**Q1 : Définir le processus ETL et expliquer le rôle de chacune de ses trois étapes dans l’alimentation d’un Data Warehouse.**
-
-**Réponse :** L’ETL (Extract, Transform, Load) extrait les données de sources telles que des fichiers, des bases ou des applications. Il les transforme en contrôlant leur qualité, en harmonisant les types et les formats, en dédoublonnant et en appliquant les règles métier. Il charge ensuite les données dans l’entrepôt. On charge généralement les dimensions avant les faits pour pouvoir affecter les clés de dimensions aux faits.
-
-**Q2 : Définir la table de faits et préciser son rôle dans un Data Warehouse.**
-
-**Réponse :** La table de faits enregistre les événements ou observations du processus étudié à un grain donné. Elle porte les mesures stockées et les clés étrangères des dimensions, ce qui permet de calculer des indicateurs selon plusieurs axes.
-
-**Q3 : Dans PostgreSQL, à quoi sert un tablespace ? Quel est l’intérêt de stocker des tables dans différents tablespaces ?**
-
-**Réponse :** Voir l’exercice 3, Q1 du DS Data Warehouse 2025–2026.
-
-### Exercice 2 · Consultations
-
-Les réponses reprennent le cas de l’examen 2024–2025, exercice 2. Dans ce DS, la Q1 demande uniquement la table de faits, la Q2 les mesures et la Q3 les dimensions. Les Q4 et Q5 demandent les mêmes schémas en étoile et en flocon.
-
-### Exercice 3 · Ressources humaines
-
-Les Q1 à Q6 reprennent le cas RH du DS Data Warehouse 2025–2026 dans le même ordre. Pour l’effectif de la compagnie X au T1 2023, on utilise les observations de fin mars 2023.
-
-## Pratique DAX · Construire et contrôler un modèle
-
-**Q1 : Comment préparer le modèle du sujet Assurance avant de créer les mesures ?**
-
-**Réponse :** Dans Power BI Desktop, importer les données puis vérifier les types dans Power Query. `Annee`, `Mois` et `Nombre` sont des entiers, `Montant` est numérique, et les codes sont du texte. La dernière année du tableau est imprimée « 203 ». Il faut vérifier la valeur source avant de la corriger ou de charger la ligne. Créer ensuite `DateMois` au premier jour de chaque mois et lui attribuer le type Date.
-
-**Q2 : Comment créer un calendrier pour les exercices 2022 à 2025 ?**
-
-**Réponse :** Créer une table DAX qui couvre toute la période des exercices, puis ajouter ses trois colonnes calculées. Créer chaque formule séparément dans Power BI.
-
-```dax
-Calendrier = CALENDAR(DATE(2022, 1, 1), DATE(2025, 12, 31))
-
-Année = YEAR(Calendrier[Date])
+Calendrier = CALENDAR(DATE(2023, 1, 1), DATE(2025, 12, 31))
+Annee = YEAR(Calendrier[Date])
 Mois = MONTH(Calendrier[Date])
 Trimestre = QUARTER(Calendrier[Date])
 ```
 
-Marquer `Calendrier` comme table de dates et sélectionner `Date`. Créer une relation active de `Calendrier[Date]` (1) vers `Ventes[DateMois]` (N), avec filtrage du calendrier vers les ventes. Adapter l’orthographe des colonnes si le sujet utilise `annee` et `trimestre`.
+La première formule crée une table. Les trois suivantes créent des colonnes dans cette table. Adapter les bornes aux périodes des données et aux comparaisons voulues.
 
-**Q3 : Comment calculer et vérifier les quatre mesures du sujet Assurance ?**
+**Q6 : Comment calculer les cumuls MTD, QTD et YTD ?**
 
-**Réponse :** Créer les mesures suivantes. `DIVIDE` renvoie une valeur vide si le nombre de contrats est zéro. Une matrice avec l’agence en ligne et les mesures en valeurs permet de vérifier leur réaction aux filtres.
+**Réponse :** MTD signifie cumul depuis le début du mois, QTD depuis le début du trimestre et YTD depuis le début de l’année. Dans chaque cas, le cumul va jusqu’à la dernière date visible.
 
 ```dax
-Montant total = SUM(Ventes[Montant])
-Nombre contrats = SUM(Ventes[Nombre])
-Montant moyen = DIVIDE([Montant total], [Nombre contrats])
-NbAgences = DISTINCTCOUNT(Ventes[Agence])
+CA MTD = TOTALMTD([CA], Calendrier[Date])
+CA QTD = TOTALQTD([CA], Calendrier[Date])
+CA YTD = TOTALYTD([CA], Calendrier[Date])
 ```
 
-| Filtre d’après le sujet | Montant total | Nombre contrats | Montant moyen | NbAgences |
-| --- | ---: | ---: | ---: | ---: |
-| Janvier 2024 | 1 200 | 2 | 600 | 1 |
-| Mars 2024 | 4 100 | 21 | 195,24 | 2 |
+**Q7 : Comment comparer les résultats à une période précédente ?**
 
-## Pratique DAX · Cumuls, veille et part RH
-
-**Q4 : Quels résultats doit-on obtenir sur un calendrier journalier ?**
-
-**Réponse :** Prenons des ventes de 50 le 31 décembre 2023, 100 le 1ᵉʳ janvier 2024, 40 le 2 janvier et 60 le 1ᵉʳ février. Les mesures du corrigé e-commerce produisent les résultats suivants. Le cumul annuel utilise la même logique que le NHT, appliquée à `[CA]`.
-
-| Date visible | CA du jour | Cumul mensuel | Cumul annuel | CA de la veille |
-| --- | ---: | ---: | ---: | ---: |
-| 1ᵉʳ janvier 2024 | 100 | 100 | 100 | 50 |
-| 2 janvier 2024 | 40 | 140 | 140 | 100 |
-| 1ᵉʳ février 2024 | 60 | 60 | 200 | Vide |
-
-**Q5 : Comment calculer la part de l’effectif par organisation ?**
-
-**Réponse :** Pour un mois de clôture déjà sélectionné, on compte les numéros d’employés distincts. On divise l’effectif visible par l’effectif de toutes les organisations en conservant le filtre de période et les autres filtres. `IdEmploye` représente ici le numéro métier stable. Avec une dimension versionnée, utiliser un numéro métier stable exposé par le fait, ou compter les lignes au grain employé-mois quand exactement un mois est sélectionné.
+**Réponse :** `PREVIOUSDAY` donne la veille de la première date visible. `PREVIOUSMONTH` renvoie le mois précédent entier, d’après la première date visible. `SAMEPERIODLASTYEAR` retrouve la période correspondante de l’année précédente.
 
 ```dax
-Effectif = DISTINCTCOUNT(FaitRH[IdEmploye])
+CA veille = CALCULATE([CA], PREVIOUSDAY(Calendrier[Date]))
 
-Part effectif =
-DIVIDE(
-    [Effectif],
-    CALCULATE([Effectif], REMOVEFILTERS(DimOrganisation))
+CA mois précédent =
+CALCULATE([CA], PREVIOUSMONTH(Calendrier[Date]))
+
+CA même période N-1 =
+CALCULATE([CA], SAMEPERIODLASTYEAR(Calendrier[Date]))
+
+Variation CA annuelle =
+DIVIDE([CA] - [CA même période N-1], [CA même période N-1])
+```
+
+Avec un CA de 120 000 DH sur la période et 100 000 DH sur la même période de l’année précédente, la variation est de **20 %**.
+
+## 2. DAX · Fenêtre glissante et lecture d’une formule
+
+**Q8 : Comment calculer le CA des 30 derniers jours avec `DATESBETWEEN` ?**
+
+**Réponse :** On prend la dernière date visible comme borne de fin. `DATESBETWEEN` inclut les deux bornes. Pour obtenir 30 dates, on remonte de 29 jours avec un calendrier continu qui couvre la période.
+
+```dax
+CA sur 30 jours =
+VAR DateFin = MAX(Calendrier[Date])
+RETURN
+    CALCULATE(
+        [CA],
+        DATESBETWEEN(Calendrier[Date], DateFin - 29, DateFin)
+    )
+```
+
+Si la dernière date visible est le 30 avril, la mesure couvre la période du 1er au 30 avril. Avec `DateFin - 30`, elle inclurait également le 31 mars.
+
+**Q9 : Quelle fonction permet d’exprimer directement une fenêtre de 30 jours ?**
+
+**Réponse :** `DATESINPERIOD` peut construire la fenêtre à partir de sa borne de fin et d’une durée négative. Avec les mêmes dates, les deux mesures donnent le même résultat.
+
+```dax
+CA sur 30 jours bis =
+CALCULATE(
+    [CA],
+    DATESINPERIOD(Calendrier[Date], MAX(Calendrier[Date]), -30, DAY)
 )
 ```
 
-Dans une matrice par compagnie, si X compte 40 employés et le total est de 100, la mesure affiche **40 %** avec le format Pourcentage.
+**Q10 : Comment vérifier la différence entre un cumul et une valeur de la veille ?**
 
-**Q6 : Quand utiliser une colonne calculée, `COUNTROWS` et `DISTINCTCOUNT` ?**
+**Réponse :** Pour une ligne de visuel par date, on vérifie d’abord le montant du jour. On additionne ensuite les jours de la période qui correspondent au cumul demandé.
 
-**Réponse :** La durée d’une réservation est calculée pour chaque ligne. On utilise une colonne calculée pour obtenir cette durée et des mesures pour les résultats du rapport.
+| Jour | CA du jour | CA MTD | CA YTD | CA veille |
+| --- | ---: | ---: | ---: | ---: |
+| 31 janvier 2024 | 100 | 100 | 100 | Vide |
+| 1er février 2024 | 40 | 40 | 140 | 100 |
+| 2 février 2024 | 60 | 100 | 200 | 40 |
 
-```dax
-NbNuits = DATEDIFF(Reservation[DateArrivee], Reservation[DateDepart], DAY)
+Ce contrôle suppose qu’aucune autre vente n’a été enregistrée depuis le 1er janvier 2024. Le 2 février, le MTD additionne les deux premiers jours de février, tandis que le YTD inclut aussi le 31 janvier.
 
-Nb réservations = COUNTROWS(Reservation)
-Total nuitées = SUM(Reservation[NbNuits])
-Nb clients = DISTINCTCOUNT(Reservation[IdClient])
-```
+## 3. Graphiques · Choisir le visuel Power BI
 
-Deux séjours de deux et trois nuits effectués par un même client donnent deux réservations, cinq nuitées et un client distinct. On contrôle à l’import que chaque départ est postérieur à l’arrivée.
+| Visuel | Quand l’utiliser | Champs dans Power BI |
+| --- | --- | --- |
+| **Colonnes groupées** | Comparer les ventes de plusieurs régions ou périodes. | Axe X = région, axe Y = CA, légende facultative = année. |
+| **Barres horizontales** | Classer des agences ou des produits, notamment quand les libellés sont longs. | Axe Y = agence, axe X = CA. Trier par CA décroissant. |
+| **Courbe** | Suivre l’évolution d’une mesure dans le temps. | Axe X = année-mois, axe Y = CA. Trier les mois chronologiquement. |
+| **Colonnes empilées** | Comparer des totaux et leur composition par catégorie. | Axe X = année-mois, axe Y = CA, légende = catégorie. |
+| **Colonnes empilées à 100 %** | Comparer la composition relative de plusieurs groupes. | Axe X = région, axe Y = CA, légende = catégorie. |
+| **Anneau ou secteurs** | Montrer la part de quelques catégories dans un seul total. | Légende = type de contrat, valeurs = nombre de contrats. |
+| **Nuage de points** | Étudier le lien entre deux valeurs numériques. | X = unités vendues, Y = marge, un point par produit. |
+| **Graphique combiné** | Suivre deux mesures sur la même période. | Axe X = année-mois, colonnes = CA, courbe = marge en %. Utiliser un axe secondaire si les unités diffèrent. |
+| **Cascade** | Expliquer comment des hausses et des baisses conduisent à un résultat. | Catégorie = poste de variation, valeur = contribution positive ou négative à l’écart. |
 
-## Théorie · Décisionnel et entrepôt de données
+**Question possible : Quel graphique choisir pour comparer le CA des agences et suivre le CA dans le temps ?**
 
-**Q1 : Quel est le rôle du système opérant, du système d’information et du système de pilotage ?**
+**Réponse :** Un graphique en barres classées compare le CA des agences. Une courbe sur un axe année-mois montre la tendance, les hausses et les baisses. Chaque visuel répond à une question différente.
 
-**Réponse :** Le système opérant exécute les activités de l’entreprise. Le système d’information collecte, mémorise, traite et diffuse l’information. Le système de pilotage analyse la situation, prend les décisions et contrôle l’exécution.
+## 3. Graphiques · KPI et tableau de bord
 
-**Q2 : Quelle est la différence entre système opérationnel et système décisionnel ?**
+| Visuel | Quand l’utiliser | Exemple de configuration |
+| --- | --- | --- |
+| **Carte** | Lire immédiatement une valeur clé. | Valeur = nombre de commandes dans la période filtrée. |
+| **KPI** | Comparer une valeur à une cible et afficher sa tendance. | Indicateur = CA, axe de tendance = mois, cible = objectif de CA mensuel. |
+| **Tableau** | Lire des valeurs détaillées sans hiérarchie. | Agence, commandes, CA et panier moyen. |
+| **Matrice** | Croiser des axes et afficher des sous-totaux. | Lignes = région puis agence, colonnes = année-mois, valeurs = CA. |
+| **Segment** | Filtrer les visuels du rapport de manière interactive. | Année, région ou type de contrat. |
 
-**Réponse :** Le système opérationnel enregistre l’activité quotidienne, comme une réservation. Le système décisionnel analyse les données intégrées et historiques, par exemple les réservations par mois et par ville.
+**Question possible : Proposer quatre visuels pour piloter l’activité d’un réseau d’agences et justifier les choix.**
 
-**Q3 : Quelles sont les quatre caractéristiques d’un Data Warehouse ?**
+**Réponse :**
 
-**Réponse :** Les données sont orientées sujet, car elles sont organisées par domaine métier. Elles sont intégrées, car elles sont harmonisées entre les sources. Elles sont historisées, car elles conservent plusieurs périodes. Elles sont non volatiles, car les données chargées restent stables pour l’analyse et sont alimentées par des traitements maîtrisés.
+| Question métier | Indicateur | Visuel et justification |
+| --- | --- | --- |
+| Les agences atteignent-elles l’objectif mensuel ? | CA réalisé et cible mensuelle | KPI, pour voir la position par rapport à la cible et la tendance. |
+| Où se situent les agences qui vendent le plus ? | CA par agence | Barres horizontales triées, pour comparer les agences. |
+| Comment évolue le volume d’activité ? | Nombre de contrats par mois | Courbe, pour repérer la tendance dans le temps. |
+| Quels contrats composent l’activité de chaque région ? | Part des contrats par type et par région | Colonnes empilées à 100 %, pour comparer les proportions entre régions. |
 
-**Q4 : Quelles sont les fonctions essentielles d’une chaîne BI ?**
+**Question possible : Quand afficher une carte et quand afficher un visuel KPI ?**
 
-**Réponse :** Elle collecte les données des sources, les intègre après transformation, les organise dans l’entrepôt et les restitue aux utilisateurs. La documentation des sources, champs et règles de calcul accompagne ces étapes.
-
-**Q5 : Qu’est-ce qu’un Data Mart ?**
-
-**Réponse :** Un Data Mart est un ensemble de données décisionnelles centré sur une activité ou un domaine, comme les ventes ou les ressources humaines.
-
-**Q6 : Comment définir le grain d’une table de faits ?**
-
-**Réponse :** Le grain précise ce que représente une ligne, par exemple une consultation, une ligne de commande ou l’observation d’un employé à la fin d’un mois. Il se définit avant les clés et les mesures afin que tous les faits d’une table soient au même niveau de détail.
-
-**Q7 : Qu’est-ce qu’une hiérarchie dimensionnelle ?**
-
-**Réponse :** Une hiérarchie organise un axe d’analyse du niveau général au niveau détaillé. Une hiérarchie Année → Trimestre → Mois → Jour permet de descendre d’un total annuel au détail journalier.
-
-**Q8 : Quelle est la différence entre schéma en étoile et schéma en flocon ?**
-
-**Réponse :** En étoile, chaque dimension est liée directement au fait et contient ses attributs descriptifs. En flocon, certains niveaux sont normalisés dans des sous-dimensions reliées entre elles, comme Région → Département → Magasin → Vente.
-
-**Q9 : À quoi servent les clés primaire, étrangère et de substitution ?**
-
-**Réponse :** La clé primaire identifie une ligne. La clé étrangère assure le lien vers une autre table. Une clé de substitution est un identifiant technique créé dans l’entrepôt, par exemple pour identifier séparément plusieurs versions d’un même employé.
-
-**Q10 : Peut-on additionner toutes les mesures ?**
-
-**Réponse :** Le chiffre d’affaires se somme sur les lignes de vente. L’effectif mensuel se lit à une date de référence et sa somme sur plusieurs mois compte plusieurs fois les mêmes employés. Un ratio se recalcule à partir des totaux de son numérateur et de son dénominateur.
-
-**Q11 : Qu’est-ce que l’analyse multidimensionnelle ?**
-
-**Réponse :** Elle étudie les mêmes indicateurs selon plusieurs axes. On peut, par exemple, lire le chiffre d’affaires par produit, par région et par mois, puis descendre de la région à la ville.
-
-## Théorie · Exemples du support et Power BI
-
-**Q12 : Comment modéliser les ventes par produit, client, vendeur et date ?**
-
-**Réponse :** Dans l’exercice 1 du support, une ligne de `FaitVente` représente une vente d’un seul produit. Le fait contient le montant et les clés étrangères vers Produit, Client, Vendeur et Date. La famille est un attribut de Produit, la catégorie socioprofessionnelle un attribut de Client et le service un attribut de Vendeur. La somme du montant donne le chiffre d’affaires.
-
-**Q13 : Comment modéliser les ventes d’articles jetables en étoile puis en flocon ?**
-
-**Réponse :** Dans l’exercice 2 du support, une ligne porte le nombre d’articles et le CA par type d’article, magasin et période. En étoile, les dimensions TypeArticle, Magasin et Période sont directement liées au fait. En flocon, on ajoute Département puis Région à la branche Magasin, et Mois, Trimestre puis Année à la branche Période. Les clés de Mois et de Trimestre distinguent les années.
-
-**Q14 : Quel est le rôle de Power BI Desktop, du Service Power BI et de l’application mobile ?**
-
-**Réponse :** Desktop sert à importer, préparer et modéliser les données, puis à créer un rapport. Le Service Power BI sert à publier, partager et actualiser les rapports selon les accès. L’application mobile permet de consulter les rapports et tableaux de bord publiés.
-
-**Q15 : À quoi servent Power Query et DAX ?**
-
-**Réponse :** Power Query prépare les données avant leur chargement, par exemple en corrigeant les types ou en construisant une date mensuelle. DAX calcule des mesures, colonnes et tables dans le modèle, par exemple le montant total filtré par agence.
-
-**Q16 : Quelle est la différence entre une colonne calculée et une mesure DAX ?**
-
-**Réponse :** Une colonne calculée donne une valeur par ligne, stockée dans un modèle importé et recalculée à l’actualisation. Une mesure s’évalue dans le contexte du rapport. Dans une matrice, elle peut donc renvoyer un résultat par région et un autre au total.
-
-**Q17 : Que font `CALCULATE`, `TOTALMTD` et `TOTALYTD` ?**
-
-**Réponse :** `CALCULATE` évalue une expression dans un contexte de filtre modifié. `TOTALMTD` calcule un cumul depuis le début du mois et `TOTALYTD` depuis le début de l’année, jusqu’à la dernière date visible. Les formules utilisent une dimension Date continue et reliée aux faits.
+**Réponse :** La carte convient pour afficher une valeur comme **180 000 DH de CA ce mois-ci**. Le visuel KPI convient pour comparer cette valeur à une cible de **200 000 DH** et suivre son évolution dans le temps.
 
 ### Sources du module
 
-*Business Intelligence Partie 3*, diapositives 1 à 40. Examen BI 2024–2025, DS 2025–2026 de Data Warehouse et Data Mining, DS BI 2025–2026, examen BI 2026–2027 et DS 2026–2027 de Data Warehouse et Data Mining.
-
-Vérification technique sur [Microsoft Learn — Fonctions de temps DAX](https://learn.microsoft.com/fr-fr/dax/time-intelligence-functions-dax) et [PostgreSQL — Tablespaces](https://www.postgresql.org/docs/current/manage-ag-tablespaces.html).
+*Business Intelligence Partie 3* et cinq sujets BI / Data Warehouse 2024–2027. Documentation [DAX](https://learn.microsoft.com/fr-fr/dax/), [visuels Power BI](https://learn.microsoft.com/fr-fr/power-bi/visuals/power-bi-visualizations-overview) et [tablespaces PostgreSQL](https://www.postgresql.org/docs/current/manage-ag-tablespaces.html).
 
