@@ -1,54 +1,76 @@
 # Business Intelligence
 
-## 1. Théorie · Décisionnel et entrepôt de données
+## 1. Théorie · Définitions du décisionnel
 
 **Q1 : Qu’est-ce que la Business Intelligence ?**
 
 **Réponse :** La Business Intelligence (BI), ou informatique décisionnelle, regroupe les méthodes et les outils qui collectent, préparent, analysent et présentent les données pour aider à la prise de décision.
 
-**Q2 : Quels sont les rôles du système opérant, du système d’information et du système de pilotage ?**
+**Q2 : Qu’est-ce que Power BI ?**
+
+**Réponse :** Power BI est la plateforme d’analyse de données de Microsoft. Elle permet de se connecter à plusieurs sources, de préparer et modéliser leurs données, puis de créer et partager des rapports interactifs.
+
+**Q3 : Quels sont les rôles des systèmes opérant, d’information et de pilotage ?**
 
 **Réponse :** Le système opérant réalise les activités de l’entreprise. Le système d’information collecte, mémorise et diffuse l’information. Le système de pilotage analyse les résultats, prend les décisions et contrôle leur exécution.
 
-**Q3 : Quelle est la différence entre un système opérationnel (OLTP) et un système décisionnel (OLAP) ?**
+**Q4 : Quelle est la différence entre un système opérationnel (OLTP) et un système décisionnel (OLAP) ?**
 
 **Réponse :** L’OLTP enregistre les opérations courantes, comme la création d’une réservation. L’OLAP facilite l’analyse de volumes de données selon plusieurs dimensions, par exemple le nombre de réservations par mois, hôtel et région.
 
-**Q4 : Qu’est-ce qu’un Data Warehouse et quelles sont ses caractéristiques ?**
+**Q5 : Qu’est-ce qu’un Data Warehouse et quelles sont ses caractéristiques ?**
 
 **Réponse :** Un Data Warehouse est un entrepôt destiné à l’analyse et à la prise de décision. Il conserve des données **orientées sujet** comme les ventes, **intégrées** entre plusieurs sources, **historisées** sur plusieurs périodes et **non volatiles**, donc relativement stables après leur chargement.
 
-**Q5 : Qu’est-ce qu’un Data Mart ?**
+**Q6 : Qu’est-ce qu’un Data Mart ?**
 
 **Réponse :** Un Data Mart est un ensemble de données décisionnelles centré sur un métier ou un domaine, comme les ressources humaines ou les ventes.
 
-**Q6 : Quel est le rôle de l’ETL ?**
+**Q7 : Que signifie ETL et quel est son rôle ?**
 
-**Réponse :** L’ETL alimente l’entrepôt. Il **extrait** les données des sources, les **transforme** en contrôlant leur qualité et en harmonisant leurs formats, puis les **charge** dans le système cible. On charge généralement les dimensions avant les faits pour pouvoir rattacher les faits aux bonnes clés de dimensions.
+**Réponse :** L’ETL (*Extract, Transform, Load*) est un processus d’intégration qui alimente l’entrepôt. Il **extrait** les données des sources, les **transforme** en contrôlant leur qualité et en harmonisant leurs formats, puis les **charge** dans le système cible. On charge généralement les dimensions avant les faits pour pouvoir rattacher les faits aux bonnes clés de dimensions.
 
-**Q7 : Donner trois anomalies capables de fausser une analyse.**
+**Q8 : Qu’est-ce qu’un ODS ?**
 
-**Réponse :** Un doublon gonfle les totaux. Une clé étrangère orpheline empêche d’associer correctement un fait à sa dimension. Des montants exprimés dans plusieurs devises sans conversion rendent la somme ou la moyenne incohérente.
+**Réponse :** Un ODS (*Operational Data Store*) est un référentiel qui intègre des données opérationnelles récentes issues de plusieurs systèmes. Il sert au suivi de l’activité courante, par exemple aux commandes en cours. Le Data Warehouse conserve un historique plus long pour analyser l’évolution de l’activité.
 
-**Q8 : À quoi sert un tablespace dans PostgreSQL ?**
+## 1. Théorie · Modélisation et qualité des données
 
-**Réponse :** Un tablespace désigne un emplacement du système de fichiers utilisé pour stocker des objets tels que des tables ou des index. Il permet notamment de répartir les objets entre différents supports de stockage.
+**Q9 : Qu’est-ce qu’une table de faits et quel est son rôle dans un Data Warehouse ?**
 
-## 1. Théorie · Modélisation dimensionnelle
+**Réponse :** Une table de faits enregistre des événements ou des observations à un grain défini. Elle contient des clés étrangères vers les dimensions et généralement des valeurs à analyser. Dans l’entrepôt, elle permet de calculer et d’agréger les indicateurs selon les axes métier. Par exemple, dans un fait de ventes, on additionne les montants par produit, par agence ou par mois.
 
-**Q9 : Qu’est-ce que le grain d’une table de faits ?**
+**Q10 : Qu’est-ce qu’une table de dimension ?**
+
+**Réponse :** Une table de dimension décrit un axe d’analyse. Sa clé identifie chaque ligne et ses attributs permettent de filtrer ou de regrouper les faits. Par exemple, la dimension Produit contient le nom, la marque et la catégorie.
+
+**Q11 : Qu’est-ce qu’une mesure ?**
+
+**Réponse :** Une mesure est une valeur quantitative utilisée pour analyser les faits, par exemple une quantité vendue ou un montant total. Elle peut être stockée dans le fait ou calculée à partir des données. Dans Power BI, une mesure DAX est un calcul évalué selon les filtres du rapport.
+
+**Q12 : Qu’est-ce que le grain d’une table de faits ?**
 
 **Réponse :** Le grain définit ce qu’une ligne représente. Une ligne peut correspondre à une consultation, à une ligne de commande ou à un salarié à la clôture d’un mois. On fixe le grain avant de choisir les dimensions et les mesures.
 
-**Q10 : Que contiennent les tables de faits et de dimensions ?**
+**Q13 : Qu’est-ce que l’analyse dimensionnelle ?**
 
-**Réponse :** Une table de faits enregistre les événements ou observations. Elle porte les clés étrangères vers les dimensions et les valeurs à analyser. Une dimension décrit un axe d’analyse et fournit les attributs permettant de filtrer ou de regrouper les faits.
+**Réponse :** L’analyse dimensionnelle étudie une mesure selon un ou plusieurs axes, appelés dimensions. Par exemple, on analyse le chiffre d’affaires par produit, par région et par mois, puis on peut passer du total régional au détail par ville.
 
-**Q11 : Qu’est-ce qu’une hiérarchie dimensionnelle ?**
+**Q14 : Donner trois anomalies capables de fausser une analyse.**
+
+**Réponse :** Un doublon gonfle les totaux. Une clé étrangère orpheline empêche d’associer correctement un fait à sa dimension. Des montants exprimés dans plusieurs devises sans conversion rendent la somme ou la moyenne incohérente.
+
+**Q15 : À quoi sert un tablespace dans PostgreSQL ?**
+
+**Réponse :** Un tablespace désigne un emplacement du système de fichiers utilisé pour stocker des objets tels que des tables ou des index. Il permet notamment de répartir les objets entre différents supports de stockage.
+
+## 1. Théorie · Hiérarchies et schémas
+
+**Q16 : Qu’est-ce qu’une hiérarchie dimensionnelle ?**
 
 **Réponse :** Une hiérarchie relie des niveaux du plus général au plus détaillé. Avec Année → Trimestre → Mois → Jour, on peut passer du chiffre d’affaires annuel au détail journalier.
 
-**Q12 : Quelle est la différence entre un schéma en étoile et un schéma en flocon ?**
+**Q17 : Quelle est la différence entre un schéma en étoile et un schéma en flocon ?**
 
 **Réponse :** En étoile, les dimensions sont reliées directement au fait. En flocon, certains attributs sont déplacés dans des sous-dimensions. Par exemple, Région peut filtrer Ville, puis Hôtel, puis Réservation.
 
@@ -61,17 +83,17 @@ flowchart TD
 
 Dans cette étoile, une ligne du fait représente une réservation. La table contient les clés des trois dimensions et le prix total. Une ligne de dimension peut correspondre à plusieurs réservations.
 
-**Q13 : À quoi servent les clés primaire, étrangère et de substitution ?**
+**Q18 : À quoi servent les clés primaire, étrangère et de substitution ?**
 
 **Réponse :** La clé primaire identifie une ligne. La clé étrangère référence une clé d’une autre table. Une clé de substitution est un identifiant technique créé dans l’entrepôt, par exemple pour identifier chaque version d’un employé.
 
-**Q14 : Peut-on additionner toutes les mesures dans le temps ?**
+**Q19 : Peut-on additionner toutes les mesures dans le temps ?**
 
 **Réponse :** On peut additionner les montants de vente de plusieurs mois. On lit l’effectif à une date de référence, car additionner les effectifs mensuels recompte les salariés présents plusieurs mois. Un panier moyen global se recalcule en divisant le CA total par le nombre total de commandes distinctes.
 
 ## 1. Théorie · Modèle Power BI et indicateurs
 
-**Q15 : Comment choisir un fait, des dimensions et des mesures à partir d’un énoncé ?**
+**Q20 : Comment choisir un fait, des dimensions et des mesures à partir d’un énoncé ?**
 
 **Réponse :** On identifie l’événement à analyser, on précise ce qu’une ligne représente, puis on sépare les axes d’analyse des valeurs à calculer.
 
@@ -82,17 +104,17 @@ Dans cette étoile, une ligne du fait représente une réservation. La table con
 | Ressources humaines | Une ligne par salarié actif à la clôture d’un mois | Employé, organisation, contrat, date | Effectif de clôture, salaire moyen, jours d’absence des salariés recensés |
 | Vente | Une ligne par article dans une commande | Produit, client, agence, date | CA, commandes distinctes, unités vendues |
 
-**Q16 : Quelle est la différence entre Power Query et DAX ?**
+**Q21 : Quelle est la différence entre Power Query et DAX ?**
 
 **Réponse :** Power Query prépare les données avant leur chargement, par exemple en corrigeant les types ou en harmonisant les dates. DAX calcule des colonnes, des tables et des mesures dans le modèle.
 
-**Q17 : Quelle est la différence entre un indicateur et un KPI ?**
+**Q22 : Quelle est la différence entre un indicateur et un KPI ?**
 
 **Réponse :** Un indicateur donne une information mesurable, comme le nombre mensuel de commandes. Un KPI (*Key Performance Indicator*, indicateur clé de performance) mesure la progression vers un objectif métier. Il faut préciser la valeur mesurée, son périmètre, la période et la cible.
 
 **Exemple :** Si le CA du mois atteint 180 000 DH pour une cible de 200 000 DH, le taux d’atteinte est de **90 %** et l’écart à la cible est de **−20 000 DH**.
 
-**Q18 : Quelles sont les étapes d’un projet Power BI ?**
+**Q23 : Quelles sont les étapes d’un projet Power BI ?**
 
 **Réponse :** On définit le besoin et les indicateurs. On collecte et prépare les données, on construit le modèle et ses relations, puis on crée et vérifie les mesures DAX. On conçoit le rapport, on le publie et on organise les accès et l’actualisation.
 
@@ -305,5 +327,4 @@ Ce contrôle suppose qu’aucune autre vente n’a été enregistrée depuis le 
 
 ### Sources du module
 
-*Business Intelligence Partie 3* et cinq sujets BI / Data Warehouse 2024–2027. Documentation [DAX](https://learn.microsoft.com/fr-fr/dax/), [visuels Power BI](https://learn.microsoft.com/fr-fr/power-bi/visuals/power-bi-visualizations-overview) et [tablespaces PostgreSQL](https://www.postgresql.org/docs/current/manage-ag-tablespaces.html).
-
+*Business Intelligence Partie 3* et cinq sujets BI / Data Warehouse 2024–2027. Documentation [Power BI](https://learn.microsoft.com/fr-fr/power-bi/fundamentals/power-bi-overview), [ODS](https://aws.amazon.com/what-is/operational-data-store/), [DAX](https://learn.microsoft.com/fr-fr/dax/), [visuels Power BI](https://learn.microsoft.com/fr-fr/power-bi/visuals/power-bi-visualizations-overview) et [tablespaces PostgreSQL](https://www.postgresql.org/docs/current/manage-ag-tablespaces.html).
