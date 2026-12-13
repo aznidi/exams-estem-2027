@@ -1,0 +1,24 @@
+//////Android native//////
+app name
+app icon
+image
+audio
+video	mediacontroller
+demander de la permission
+	camera
+	vibration
+	orientation de l'ecran
+	plein ecran
+
+
+cardView----------
+
+listview
+	list graphique
+	tableau
+	adapter
+gridview
+spinner
+
+
+developer une activite avec liste de ville du maroc si on click on affiche toast avec label de la ville

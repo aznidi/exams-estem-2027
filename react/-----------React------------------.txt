@@ -1,0 +1,8 @@
+-----------React------------------
+State
+Data Binding
+	one way binding -> changer variable = change interface
+	two way binding -> changer variable = change interface et vise vers ca
+
+pour set dans usestate on utilise les fonctions flechees
+role de usestate: modifier etat et envoyer la valeur a l'interface graphique

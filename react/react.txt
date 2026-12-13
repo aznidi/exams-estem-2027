@@ -1,0 +1,35 @@
+create project :
+npm create vite@latest nameproject
+
+prop drilling problem => solution utiliser context
+
+context est comme un canal de comm
+
+creer context :
+const UserContext = createContext(null)
+
+fournir context (donner droit a l'utiliser)
+<UserContext.Provider value='Farhat'>
+        <Page/>
+      </UserContext.Provider>
+utiliser inside component
+const user = useContext(UserContext);
+
+------------
+usestate interne ne peut pas depasser composant
+
+----------
+useRef()
+
+render = actualiser le composant 
+recreer variables sauf les variables de reference
+
+access hard au dom
+access light au dom 
+
+
+-----
+
+useReducer()
+
+dispatch

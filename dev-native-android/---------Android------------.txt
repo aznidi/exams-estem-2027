@@ -1,0 +1,19 @@
+---------Android------------
+creer MENU
+	creer repertoire res/menu/
+	creer menu resource file
+	
+.inflate pour injection de menu
+les options de menu on les considere comme buttons
+
+
+---list---
+la listView
+le tableau pour chaque info
+adapter : remplissage et mise a jour le contenu
+
+
+---gridview---
+
+
+---spinner(Liste deroulante)--

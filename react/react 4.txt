@@ -1,0 +1,8 @@
+----- react -------
+useEffect : hook qui utilise une fonction defi 
+linter permet d everfier si ..(seance1)
+
+
+
+---use context----
+prop drilling a eviter

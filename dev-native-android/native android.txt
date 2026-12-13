@@ -1,0 +1,25 @@
+2 types de bd
+bd distant (serveur) 
+bd local  comme sqllite, h2
+
+objectif de SQL : rendre les Infos persistent
+
+pourquoi SQLlite :
+installé automatiquement dans android 
+avec une classe sqlliteopenhelper
+
+2 classe main pour fichier xml et dtabasehelpe qui extends from sqlliteopenhelper pour gerer db pour optimiser le code
+
+
+
+
+
+
+
+
+
+
+
+
+
+

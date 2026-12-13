@@ -1,0 +1,23 @@
+-------REACT SEANCE -------------------
+ioc dans framwork : inversion de controle cad 
+framework : l'architecture d'un projet (la maniere d'organiser nos fichiers)
+
+framework nous oblige de travailler avec ces concepts
+	SOC : separation Of Concerns
+	KISS : Keep It Simple and Stupid
+
+Crawlers
+
+---------------------
+vite : 
+linter : detecteur des erreurs concernant les normes d'escriture d'un code <strictmode>
+architecture d'un projet react
+	node_modules : bibliotheques necessaires declare deja dans package.json
+	package.json : depandences (bibliotheques necessaires au lancement de projet)
+	public : resources utilise dans projet
+	src : contient code
+jsx JavaScriptXml : 
+<StrictMode> on oblige pour respecter les normes de code
+generisite
+map : dispatcher et executer chaque 
+export default on l'import sans colade 
